@@ -230,40 +230,6 @@ When `erd.enabled` is `true`, the package registers the following routes under `
 
 ---
 
-## Local Package Development (Contributors Only)
-
-> **Normal Laravel application developers should skip this section** and use the GitHub VCS installation above.
-
-If you are contributing to `laravel-erd` itself and want to test local changes inside a separate Laravel app on the same machine:
-
-1. In your test Laravel app's `composer.json`, add a Composer `path` repository:
-
-```json
-{
-    "repositories": [
-        {
-            "type": "path",
-            "url": "../laravel-erd"
-        }
-    ]
-}
-```
-
-2. Require the local package:
-
-```bash
-composer require karthikguggilapu/laravel-erd:@dev
-```
-
-3. Run tests inside `laravel-erd`:
-
-```bash
-composer install
-composer test
-```
-
----
-
 ## Troubleshooting
 
 - **Composer cannot find `karthikguggilapu/laravel-erd`:**
