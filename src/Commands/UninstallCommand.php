@@ -1,10 +1,10 @@
 <?php
 
-namespace YourVendor\LaravelErd\Commands;
+namespace KarthikGuggilapu\LaravelErd\Commands;
 
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\File;
-use YourVendor\LaravelErd\Services\RegistryManager;
+use KarthikGuggilapu\LaravelErd\Services\RegistryManager;
 
 class UninstallCommand extends Command
 {
@@ -23,7 +23,7 @@ class UninstallCommand extends Command
             return self::SUCCESS;
         }
 
-        $path = config('erd.storage.path');
+        $path = $registry->storagePath();
 
         if (!File::exists($path)) {
             $this->info('Laravel ERD registry data does not exist.');

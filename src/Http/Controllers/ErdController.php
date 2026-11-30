@@ -1,12 +1,12 @@
 <?php
 
-namespace YourVendor\LaravelErd\Http\Controllers;
+namespace KarthikGuggilapu\LaravelErd\Http\Controllers;
 
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
-use YourVendor\LaravelErd\Services\MigrationScanner;
-use YourVendor\LaravelErd\Services\ModelScanner;
-use YourVendor\LaravelErd\Services\RelationScanner;
-use YourVendor\LaravelErd\Services\RegistryManager;
+use KarthikGuggilapu\LaravelErd\Services\RegistryManager;
+use KarthikGuggilapu\LaravelErd\Services\SchemaAnalyzer;
 
 class ErdController extends Controller
 {
@@ -22,12 +22,8 @@ class ErdController extends Controller
         ]);
     }
 
-    public function refresh(
-        RegistryManager $registry,
-        MigrationScanner $migrationScanner,
-        ModelScanner $modelScanner,
-        RelationScanner $relationScanner
-    ) {
+    public function refresh(SchemaAnalyzer $analyzer): JsonResponse
+    {
         if (!config('erd.enabled')) {
             return response()->json([
                 'success' => false,
@@ -35,198 +31,81 @@ class ErdController extends Controller
             ], 403);
         }
 
-        $registry->initialize();
-
-        $migrations = $migrationScanner->scan();
-
-        $registry->put('migrations.json', [
-            'version' => 1,
-            'updated_at' => now()->toIso8601String(),
-            'migrations' => $migrations,
-        ]);
-
-        $models = $modelScanner->scan();
-
-        $registry->put('models.json', [
-            'version' => 1,
-            'updated_at' => now()->toIso8601String(),
-            'models' => $models,
-        ]);
-
-        $relations = $relationScanner->scan(
-            $migrations,
-            $models
-        );
-
-        $registry->put('relations.json', [
-            'version' => 1,
-            'updated_at' => now()->toIso8601String(),
-            'relations' => $relations,
-        ]);
-
-        $history = $this->buildHistory(
-            $migrations,
-            $models,
-            $relations
-        );
-
-        $registry->put('history.json', [
-            'version' => 1,
-            'updated_at' => now()->toIso8601String(),
-            'tables' => $history,
-        ]);
+        $result = $analyzer->analyze();
 
         return response()->json([
             'success' => true,
             'message' => 'Schema analyzed successfully.',
-            'migrations' => count($migrations),
-            'models' => count($models),
-            'relations' => count($relations),
+            'migrations' => count($result['migrations']),
+            'models' => count($result['models']),
+            'relations' => count($result['relations']),
+            'tables' => count($result['history']),
+            'registry' => [
+                'metadata' => app(RegistryManager::class)->get('metadata.json'),
+                'migrations' => app(RegistryManager::class)->get('migrations.json'),
+                'models' => app(RegistryManager::class)->get('models.json'),
+                'relations' => app(RegistryManager::class)->get('relations.json'),
+                'history' => app(RegistryManager::class)->get('history.json'),
+                'layout' => app(RegistryManager::class)->get('layout.json'),
+            ],
         ]);
     }
 
-    protected function buildHistory(
-        array $migrations,
-        array $models,
-        array $relations
-    ): array {
-        $history = [];
+    public function saveLayout(
+        Request $request,
+        RegistryManager $registry
+    ): JsonResponse {
+        if (!config('erd.enabled')) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Laravel ERD is disabled.',
+            ], 403);
+        }
 
-        foreach ($migrations as $migration) {
-            foreach ($migration['tables'] ?? [] as $table) {
-                $tableName = $table['name'] ?? null;
+        $tables = $request->input('tables', []);
+        $reset = (bool) $request->boolean('reset', false);
 
-                if (!$tableName) {
+        if (!is_array($tables)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Invalid layout payload.',
+            ], 422);
+        }
+
+        $registry->initialize();
+
+        $sanitized = [];
+
+        if (!$reset) {
+            foreach ($tables as $name => $coords) {
+                if (!is_string($name) || !is_array($coords)) {
                     continue;
                 }
 
-                $key = strtolower($tableName);
+                $key = strtolower(trim($name));
 
-                if (!isset($history[$key])) {
-                    $history[$key] = [
-                        'table' => $tableName,
-                        'migrations' => [],
-                        'models' => [],
-                        'relations' => [],
-                    ];
+                if ($key === '' || !isset($coords['x'], $coords['y'])) {
+                    continue;
                 }
 
-                $history[$key]['migrations'][] = [
-                    'file' => $migration['file']
-                        ?? $migration['id']
-                        ?? null,
-
-                    'operation' => $table['operation']
-                        ?? 'table',
-
-                    'columns' => $table['columns']
-                        ?? [],
+                $sanitized[$key] = [
+                    'x' => round((float) $coords['x'], 2),
+                    'y' => round((float) $coords['y'], 2),
                 ];
             }
         }
 
-        foreach ($models as $model) {
-            $tableName = $model['table'] ?? null;
+        $payload = [
+            'version' => 1,
+            'updated_at' => now()->toIso8601String(),
+            'tables' => $sanitized,
+        ];
 
-            if (!$tableName) {
-                continue;
-            }
+        $registry->put('layout.json', $payload);
 
-            $key = strtolower($tableName);
-
-            if (!isset($history[$key])) {
-                $history[$key] = [
-                    'table' => $tableName,
-                    'migrations' => [],
-                    'models' => [],
-                    'relations' => [],
-                ];
-            }
-
-            $history[$key]['models'][] = [
-                'name' => $model['name'] ?? null,
-                'class' => $model['class'] ?? null,
-                'file' => $model['file'] ?? null,
-                'relations' => $model['relations'] ?? [],
-            ];
-        }
-
-        foreach ($relations as $relation) {
-            $fromTable = $relation['from_table'] ?? null;
-            $toTable = $relation['to_table'] ?? null;
-
-            if ($fromTable) {
-                $fromKey = strtolower($fromTable);
-
-                if (!isset($history[$fromKey])) {
-                    $history[$fromKey] = [
-                        'table' => $fromTable,
-                        'migrations' => [],
-                        'models' => [],
-                        'relations' => [],
-                    ];
-                }
-
-                $history[$fromKey]['relations'][] = $relation;
-            }
-
-            if (
-                $toTable &&
-                strtolower($toTable) !== strtolower($fromTable ?? '')
-            ) {
-                $toKey = strtolower($toTable);
-
-                if (!isset($history[$toKey])) {
-                    $history[$toKey] = [
-                        'table' => $toTable,
-                        'migrations' => [],
-                        'models' => [],
-                        'relations' => [],
-                    ];
-                }
-
-                $history[$toKey]['relations'][] = $relation;
-            }
-        }
-
-        foreach ($history as &$tableHistory) {
-            $tableHistory['migrations'] =
-                $this->uniqueHistoryItems(
-                    $tableHistory['migrations']
-                );
-
-            $tableHistory['models'] =
-                $this->uniqueHistoryItems(
-                    $tableHistory['models']
-                );
-
-            $tableHistory['relations'] =
-                $this->uniqueHistoryItems(
-                    $tableHistory['relations']
-                );
-        }
-
-        unset($tableHistory);
-
-        return array_values($history);
-    }
-
-    protected function uniqueHistoryItems(
-        array $items
-    ): array {
-        $unique = [];
-
-        foreach ($items as $item) {
-            $key = md5(
-                json_encode(
-                    $item,
-                    JSON_UNESCAPED_SLASHES
-                )
-            );
-
-            $unique[$key] = $item;
-        }
-
-        return array_values($unique);
+        return response()->json([
+            'success' => true,
+            'layout' => $payload,
+        ]);
     }
 }

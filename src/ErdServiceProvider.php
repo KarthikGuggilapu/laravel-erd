@@ -1,12 +1,16 @@
 <?php
 
-namespace YourVendor\LaravelErd;
+namespace KarthikGuggilapu\LaravelErd;
 
 use Illuminate\Support\ServiceProvider;
-use YourVendor\LaravelErd\Commands\InstallCommand;
-use YourVendor\LaravelErd\Commands\RefreshCommand;
-use YourVendor\LaravelErd\Commands\UninstallCommand;
-use YourVendor\LaravelErd\Services\RegistryManager;
+use KarthikGuggilapu\LaravelErd\Commands\InstallCommand;
+use KarthikGuggilapu\LaravelErd\Commands\RefreshCommand;
+use KarthikGuggilapu\LaravelErd\Commands\UninstallCommand;
+use KarthikGuggilapu\LaravelErd\Services\MigrationScanner;
+use KarthikGuggilapu\LaravelErd\Services\ModelScanner;
+use KarthikGuggilapu\LaravelErd\Services\RegistryManager;
+use KarthikGuggilapu\LaravelErd\Services\RelationScanner;
+use KarthikGuggilapu\LaravelErd\Services\SchemaAnalyzer;
 
 class ErdServiceProvider extends ServiceProvider
 {
@@ -21,6 +25,11 @@ class ErdServiceProvider extends ServiceProvider
             RegistryManager::class,
             fn () => new RegistryManager()
         );
+
+        $this->app->singleton(MigrationScanner::class);
+        $this->app->singleton(ModelScanner::class);
+        $this->app->singleton(RelationScanner::class);
+        $this->app->singleton(SchemaAnalyzer::class);
     }
 
     public function boot(): void

@@ -2,28 +2,12 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
-
-    <meta
-        name="csrf-token"
-        content="{{ csrf_token() }}"
-    >
-
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ config('app.name') }} ERD</title>
 
-    <link
-        rel="icon"
-        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23315ea8'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-family='Arial' font-size='34' font-weight='700' fill='white'%3EE%3C/text%3E%3C/svg%3E"
-    >
-
-    <link
-        rel="stylesheet"
-        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
-    >
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23315ea8'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-family='Arial' font-size='34' font-weight='700' fill='white'%3EE%3C/text%3E%3C/svg%3E">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 
     <style>
         :root {
@@ -40,14 +24,25 @@
             --success: #55c98a;
             --danger: #e87575;
             --warning: #d8ae63;
+
+            --relation-foreignKey: #38bdf8;
+            --relation-belongsTo: #78a5f5;
+            --relation-hasOne: #55c98a;
+            --relation-hasMany: #a78bfa;
+            --relation-belongsToMany: #f2b35d;
+            --relation-hasOneThrough: #4dd0e1;
+            --relation-hasManyThrough: #2dd4bf;
+            --relation-morphOne: #f472b6;
+            --relation-morphMany: #fb7185;
+            --relation-morphTo: #fb923c;
+            --relation-morphToMany: #e879f9;
+            --relation-morphedByMany: #c084fc;
+            --relation-unknown: #667995;
         }
 
-        * {
-            box-sizing: border-box;
-        }
+        * { box-sizing: border-box; }
 
-        html,
-        body {
+        html, body {
             width: 100%;
             height: 100%;
             margin: 0;
@@ -57,24 +52,11 @@
             overflow: hidden;
             background: var(--bg);
             color: var(--text);
-            font-family:
-                Inter,
-                ui-sans-serif,
-                system-ui,
-                -apple-system,
-                BlinkMacSystemFont,
-                "Segoe UI",
-                sans-serif;
+            font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
         }
 
-        button,
-        input {
-            font: inherit;
-        }
-
-        button {
-            border: 0;
-        }
+        button, input { font: inherit; }
+        button { border: 0; }
 
         .erd-app {
             width: 100%;
@@ -86,13 +68,13 @@
         }
 
         .erd-header {
-            height: 70px;
-            min-height: 70px;
+            height: 68px;
+            min-height: 68px;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 20px;
-            padding: 0 20px;
+            gap: 14px;
+            padding: 0 18px;
             background: rgba(14,22,39,.96);
             border-bottom: 1px solid var(--border);
             z-index: 100;
@@ -146,7 +128,7 @@
             display: flex;
             align-items: center;
             gap: 4px;
-            margin-left: 10px;
+            margin-left: 8px;
             padding: 3px;
             border: 1px solid rgba(151,176,220,.08);
             border-radius: 9px;
@@ -155,41 +137,31 @@
 
         .erd-navbar-filter {
             position: relative;
-            width: 34px;
             height: 32px;
+            min-width: 34px;
+            padding: 0 9px;
             display: inline-flex;
             align-items: center;
             justify-content: center;
+            gap: 6px;
             border: 1px solid transparent;
             border-radius: 7px;
             background: transparent;
             color: #687995;
             cursor: pointer;
+            font-size: 10px;
+            font-weight: 650;
             transition: .16s ease;
         }
 
-        .erd-navbar-filter i {
-            font-size: 13px;
-        }
-
-        .erd-navbar-filter:hover {
-            background: rgba(255,255,255,.045);
-            color: #dce6f5;
-        }
-
-        .erd-navbar-filter:active {
-            transform: translateY(1px);
-        }
-
+        .erd-navbar-filter i { font-size: 12px; }
+        .erd-navbar-filter:hover { background: rgba(255,255,255,.045); color: #dce6f5; }
         .erd-navbar-filter.active {
-            background: rgba(77,131,232,.13);
-            border-color: rgba(77,131,232,.26);
+            background: rgba(77,131,232,.14);
+            border-color: rgba(77,131,232,.28);
             color: #9dbdff;
         }
-
-        .erd-navbar-filter.active i {
-            color: #78a5f5;
-        }
+        .erd-navbar-filter.active i { color: #78a5f5; }
 
         .erd-navbar-filter[data-tooltip]::after {
             content: attr(data-tooltip);
@@ -224,28 +196,26 @@
             display: flex;
             align-items: center;
             justify-content: flex-end;
-            gap: 9px;
+            gap: 8px;
             min-width: 0;
         }
 
-        .erd-search-wrap {
-            position: relative;
-        }
+        .erd-search-wrap { position: relative; }
 
         .erd-search-icon {
             position: absolute;
-            left: 12px;
+            left: 11px;
             top: 50%;
             transform: translateY(-50%);
             color: #647593;
-            font-size: 13px;
+            font-size: 12px;
             pointer-events: none;
         }
 
         .erd-search {
-            width: 240px;
-            height: 38px;
-            padding: 0 13px 0 34px;
+            width: 210px;
+            height: 36px;
+            padding: 0 12px 0 32px;
             outline: none;
             border: 1px solid rgba(151,176,220,.11);
             border-radius: 8px;
@@ -254,22 +224,16 @@
             font-size: 11px;
         }
 
-        .erd-search::placeholder {
-            color: #596a86;
-        }
-
-        .erd-search:focus {
-            border-color: rgba(116,153,216,.42);
-            background: #0c1527;
-        }
+        .erd-search::placeholder { color: #596a86; }
+        .erd-search:focus { border-color: rgba(116,153,216,.42); background: #0c1527; }
 
         .erd-button {
-            height: 38px;
+            height: 36px;
             display: inline-flex;
             align-items: center;
             justify-content: center;
             gap: 7px;
-            padding: 0 14px;
+            padding: 0 13px;
             border: 1px solid rgba(151,176,220,.11);
             border-radius: 8px;
             background: #182640;
@@ -278,74 +242,56 @@
             font-size: 11px;
             font-weight: 650;
             transition: .18s ease;
+            white-space: nowrap;
         }
 
-        .erd-button:hover {
-            background: #1d2c48;
-            border-color: var(--border-strong);
-        }
+        .erd-button:hover { background: #1d2c48; border-color: var(--border-strong); }
+        .erd-button:active { transform: translateY(1px); }
+        .erd-button.primary { background: var(--accent); border-color: #6093ef; color: #fff; }
+        .erd-button.primary:hover { background: var(--accent-hover); }
+        .erd-button:disabled { opacity: .55; cursor: wait; }
 
-        .erd-button:active {
-            transform: translateY(1px);
+        .erd-dropdown { position: relative; }
+        .erd-dropdown-menu {
+            position: absolute;
+            right: 0;
+            top: calc(100% + 6px);
+            min-width: 168px;
+            padding: 5px;
+            border: 1px solid rgba(151,176,220,.16);
+            border-radius: 9px;
+            background: #111b2e;
+            box-shadow: 0 16px 38px rgba(0,0,0,.45);
+            display: none;
+            z-index: 300;
         }
-
-        .erd-button.primary {
-            background: var(--accent);
-            border-color: #6093ef;
-            color: #fff;
+        .erd-dropdown.open .erd-dropdown-menu { display: block; }
+        .erd-dropdown-item {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 10px;
+            border-radius: 6px;
+            background: transparent;
+            color: #cfe0fa;
+            font-size: 11px;
+            font-weight: 600;
+            text-align: left;
+            cursor: pointer;
         }
-
-        .erd-button.primary:hover {
-            background: var(--accent-hover);
-        }
-
-        .erd-button:disabled {
-            opacity: .55;
-            cursor: wait;
-        }
-
-        .erd-button-icon {
-            font-size: 13px;
-            line-height: 1;
-        }
+        .erd-dropdown-item:hover { background: rgba(77,131,232,.14); color: #fff; }
 
         .erd-main {
             position: relative;
             flex: 1;
             min-height: 0;
             overflow: hidden;
-            background:
-                radial-gradient(
-                    circle at 1px 1px,
-                    rgba(150,175,220,.075) 1px,
-                    transparent 1px
-                );
+            background: radial-gradient(circle at 1px 1px, rgba(150,175,220,.075) 1px, transparent 1px);
             background-size: 24px 24px;
             cursor: grab;
         }
-
-        .erd-main.is-panning {
-            cursor: grabbing;
-        }
-
-        .erd-main::before {
-            content: "";
-            position: absolute;
-            inset: 0;
-            pointer-events: none;
-            background:
-                linear-gradient(
-                    to bottom,
-                    rgba(8,13,25,.25),
-                    transparent 90px
-                ),
-                linear-gradient(
-                    to top,
-                    rgba(8,13,25,.3),
-                    transparent 90px
-                );
-            z-index: 5;
-        }
+        .erd-main.is-panning { cursor: grabbing; }
 
         .erd-stage {
             position: absolute;
@@ -360,7 +306,7 @@
             position: absolute;
             left: 0;
             top: 0;
-            z-index: 1;
+            z-index: 3;
             pointer-events: none;
             overflow: visible;
         }
@@ -376,54 +322,52 @@
 
         .erd-table {
             position: absolute;
-            width: 300px;
-            overflow: hidden;
+            width: 305px;
+            overflow: visible;
             border: 1px solid rgba(151,176,220,.14);
             border-radius: 11px;
             background: rgba(14,22,39,.97);
-            box-shadow:
-                0 18px 45px rgba(0,0,0,.28),
-                0 3px 10px rgba(0,0,0,.18);
+            box-shadow: 0 18px 45px rgba(0,0,0,.28), 0 3px 10px rgba(0,0,0,.18);
             user-select: none;
-            transition:
-                border-color .15s ease,
-                box-shadow .15s ease;
+            transition: border-color .15s ease, box-shadow .15s ease;
         }
 
-        .erd-table:hover {
-            border-color: rgba(116,153,216,.3);
-            box-shadow:
-                0 22px 55px rgba(0,0,0,.34),
-                0 0 0 1px rgba(77,131,232,.04);
+        .erd-table:hover,
+        .erd-table.is-relation-hover {
+            border-color: rgba(116,153,216,.45);
+            box-shadow: 0 22px 55px rgba(0,0,0,.38), 0 0 0 1px rgba(77,131,232,.18);
         }
 
         .erd-table.selected-history {
-            border-color: rgba(120,165,245,.65);
-            box-shadow:
-                0 22px 55px rgba(0,0,0,.35),
-                0 0 0 2px rgba(77,131,232,.12);
+            border-color: rgba(120,165,245,.7);
+            box-shadow: 0 22px 55px rgba(0,0,0,.35), 0 0 0 2px rgba(77,131,232,.18);
         }
 
-        .erd-table.hidden {
-            display: none;
-        }
+        .erd-table.hidden { display: none; }
 
         .erd-table-header {
-            min-height: 58px;
-            padding: 12px 14px;
+            min-height: 56px;
+            padding: 11px 13px;
             display: flex;
             flex-direction: column;
             justify-content: center;
             background: #182640;
+            border-radius: 10px 10px 0 0;
             border-bottom: 1px solid rgba(151,176,220,.08);
             cursor: move;
+        }
+
+        .erd-table.simple .erd-table-header {
+            border-radius: 10px;
+            border-bottom: 0;
+            min-height: 52px;
         }
 
         .erd-table-title-row {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 10px;
+            gap: 8px;
         }
 
         .erd-table-name {
@@ -432,20 +376,44 @@
             text-overflow: ellipsis;
             white-space: nowrap;
             color: #edf3fc;
-            font-size: 14px;
+            font-size: 13.5px;
             font-weight: 750;
         }
 
-        .erd-table-operation {
+        .erd-table-header-actions {
+            display: flex;
+            align-items: center;
+            gap: 5px;
             flex: 0 0 auto;
+        }
+
+        .erd-table-operation {
             padding: 3px 6px;
             border-radius: 4px;
-            background: rgba(255,255,255,.055);
+            background: rgba(255,255,255,.06);
             color: #7f91ae;
             font-size: 8px;
             font-weight: 700;
             text-transform: uppercase;
             letter-spacing: .3px;
+        }
+
+        .erd-table-inspect-btn {
+            width: 22px;
+            height: 22px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 5px;
+            background: rgba(255,255,255,.05);
+            color: #8498b8;
+            cursor: pointer;
+            font-size: 10px;
+        }
+
+        .erd-table-inspect-btn:hover {
+            background: rgba(77,131,232,.2);
+            color: #c2d7ff;
         }
 
         .erd-table-meta {
@@ -457,22 +425,43 @@
             white-space: nowrap;
         }
 
-        .erd-columns {
-            padding: 4px 0;
-        }
+        .erd-columns { padding: 3px 0; }
 
         .erd-column {
+            position: relative;
             display: grid;
             grid-template-columns: minmax(0,1fr) auto;
+            align-items: center;
             gap: 10px;
             padding: 7px 13px;
             border-bottom: 1px solid rgba(255,255,255,.045);
             font-size: 11px;
+            transition: background .12s ease;
         }
 
-        .erd-column:last-child {
-            border-bottom: 0;
+        .erd-column:last-child { border-bottom: 0; }
+        .erd-column.is-connected-col { background: rgba(77,131,232,.03); }
+        .erd-column.is-relation-hover-col { background: rgba(77,131,232,.16) !important; }
+
+        .erd-col-port {
+            position: absolute;
+            top: 50%;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            transform: translateY(-50%);
+            background: var(--port-color, #78a5f5);
+            border: 1.5px solid #080e1c;
+            box-shadow: 0 0 8px var(--port-color, rgba(120,165,245,.65));
+            opacity: 0;
+            pointer-events: none;
+            z-index: 4;
         }
+
+        .erd-col-port.left { left: -4px; }
+        .erd-col-port.right { right: -4px; }
+        .erd-column.has-port-left .erd-col-port.left { opacity: 1; }
+        .erd-column.has-port-right .erd-col-port.right { opacity: 1; }
 
         .erd-column-name {
             min-width: 0;
@@ -485,11 +474,10 @@
         .erd-column-type {
             color: #7486a3;
             white-space: nowrap;
+            font-size: 10px;
         }
 
-        .erd-badges {
-            white-space: nowrap;
-        }
+        .erd-badges { white-space: nowrap; }
 
         .erd-badge {
             display: inline-block;
@@ -502,59 +490,107 @@
             font-weight: 750;
         }
 
-        .erd-badge.primary {
-            background: rgba(82,130,226,.15);
-            color: #8db5ff;
-        }
-
-        .erd-badge.unique {
-            background: rgba(85,201,138,.12);
-            color: #7ee0a9;
-        }
+        .erd-badge.primary { background: rgba(82,130,226,.16); color: #8db5ff; }
+        .erd-badge.unique { background: rgba(85,201,138,.14); color: #7ee0a9; }
+        .erd-badge.fk { background: rgba(56,189,248,.16); color: #7dd3fc; }
 
         .erd-table-footer {
             padding: 7px 13px;
             border-top: 1px solid rgba(255,255,255,.06);
+            border-radius: 0 0 10px 10px;
             color: #596982;
             font-size: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
         }
 
-        .erd-table.simple {
-            width: 280px;
-        }
-
-        .erd-table.simple .erd-table-header {
-            min-height: 54px;
-            border-bottom: 0;
-        }
-
+        .erd-table.simple { width: 265px; }
         .erd-table.simple .erd-table-operation,
         .erd-table.simple .erd-table-meta,
         .erd-table.simple .erd-columns,
-        .erd-table.simple .erd-table-footer {
-            display: none;
+        .erd-table.simple .erd-table-footer { display: none; }
+
+        .erd-relation-hit {
+            fill: none;
+            stroke: transparent;
+            stroke-width: 14;
+            pointer-events: stroke;
+            cursor: pointer;
         }
+
+        .erd-relation-line {
+            fill: none;
+            stroke: var(--relation-color, #667995);
+            stroke-width: 1.85;
+            opacity: .72;
+            marker-end: url(#erd-arrow);
+            vector-effect: non-scaling-stroke;
+            pointer-events: none;
+            transition: opacity .15s ease, stroke-width .15s ease;
+        }
+
+        .erd-relation-line.model-only {
+            stroke-dasharray: 6 4;
+        }
+
+        .erd-relation-line.is-hovered {
+            opacity: 1;
+            stroke-width: 3;
+        }
+
+        .erd-flow-particle {
+            fill: var(--relation-color, #78a5f5);
+            opacity: .96;
+            filter: url(#erd-particle-glow);
+            pointer-events: none;
+        }
+
+        .erd-flow-particle-halo {
+            fill: var(--relation-color, #78a5f5);
+            opacity: .24;
+            filter: url(#erd-particle-glow);
+            pointer-events: none;
+        }
+
+        .erd-wire-tooltip {
+            position: fixed;
+            display: none;
+            padding: 8px 11px;
+            border: 1px solid rgba(151,176,220,.22);
+            border-radius: 8px;
+            background: rgba(11,18,33,.97);
+            box-shadow: 0 16px 36px rgba(0,0,0,.45);
+            backdrop-filter: blur(10px);
+            color: #edf3fc;
+            font-size: 11px;
+            pointer-events: none;
+            z-index: 400;
+            max-width: 340px;
+        }
+
+        .erd-wire-tooltip.open { display: block; }
+        .erd-wire-tooltip-cols { font-weight: 700; color: #fff; margin-bottom: 4px; }
+        .erd-wire-tooltip-meta { font-size: 9.5px; color: #8da2c2; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 
         .erd-table-history {
             position: fixed;
             left: 18px;
-            top: 88px;
-            width: 330px;
+            top: 84px;
+            width: 350px;
             max-height: calc(100vh - 155px);
             display: none;
             flex-direction: column;
-            border: 1px solid rgba(151,176,220,.13);
+            border: 1px solid rgba(151,176,220,.14);
             border-radius: 11px;
-            background: rgba(14,22,39,.96);
-            box-shadow: 0 18px 45px rgba(0,0,0,.32);
+            background: rgba(14,22,39,.97);
+            box-shadow: 0 18px 45px rgba(0,0,0,.35);
             backdrop-filter: blur(12px);
-            z-index: 45;
+            z-index: 80;
             overflow: hidden;
         }
 
-        .erd-table-history.open {
-            display: flex;
-        }
+        .erd-table-history.open { display: flex; }
 
         .erd-history-header {
             display: flex;
@@ -563,27 +599,12 @@
             gap: 10px;
             padding: 13px;
             border-bottom: 1px solid rgba(151,176,220,.09);
-            background: rgba(24,38,64,.75);
+            background: rgba(24,38,64,.8);
         }
 
-        .erd-history-heading {
-            min-width: 0;
-        }
-
-        .erd-history-title {
-            color: #edf3fc;
-            font-size: 12px;
-            font-weight: 750;
-        }
-
-        .erd-history-subtitle {
-            margin-top: 3px;
-            color: #697b97;
-            font-size: 9px;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-        }
+        .erd-history-heading { min-width: 0; }
+        .erd-history-title { color: #edf3fc; font-size: 13px; font-weight: 750; }
+        .erd-history-subtitle { margin-top: 3px; color: #697b97; font-size: 9.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
         .erd-history-close {
             width: 28px;
@@ -593,15 +614,11 @@
             align-items: center;
             justify-content: center;
             border-radius: 6px;
-            background: rgba(255,255,255,.035);
+            background: rgba(255,255,255,.04);
             color: #73849f;
             cursor: pointer;
         }
-
-        .erd-history-close:hover {
-            background: rgba(255,255,255,.07);
-            color: #e3ebf8;
-        }
+        .erd-history-close:hover { background: rgba(255,255,255,.08); color: #e3ebf8; }
 
         .erd-history-body {
             overflow-y: auto;
@@ -610,26 +627,15 @@
             scrollbar-color: #273754 transparent;
         }
 
-        .erd-history-body::-webkit-scrollbar {
-            width: 5px;
-        }
-
-        .erd-history-body::-webkit-scrollbar-thumb {
-            background: #273754;
-            border-radius: 10px;
-        }
-
         .erd-history-section {
-            margin-bottom: 12px;
+            margin-bottom: 11px;
             border: 1px solid rgba(151,176,220,.08);
             border-radius: 8px;
             background: rgba(255,255,255,.018);
             overflow: hidden;
         }
 
-        .erd-history-section:last-child {
-            margin-bottom: 0;
-        }
+        .erd-history-section:last-child { margin-bottom: 0; }
 
         .erd-history-section-title {
             display: flex;
@@ -644,140 +650,56 @@
             letter-spacing: .45px;
         }
 
-        .erd-history-section-title i {
-            color: #7298db;
-            font-size: 10px;
-        }
+        .erd-history-section-title i { color: #7298db; font-size: 10px; }
+        .erd-history-content { padding: 9px 10px; }
+        .erd-history-item { padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,.045); }
+        .erd-history-item:first-child { padding-top: 0; }
+        .erd-history-item:last-child { padding-bottom: 0; border-bottom: 0; }
+        .erd-history-item-title { color: #dce6f5; font-size: 10.5px; font-weight: 650; line-height: 1.4; word-break: break-word; }
+        .erd-history-item-meta { margin-top: 3px; color: #7183a0; font-size: 9px; line-height: 1.5; word-break: break-word; }
+        .erd-history-empty { color: #61728d; font-size: 9.5px; line-height: 1.5; }
 
-        .erd-history-content {
-            padding: 9px 10px;
-        }
-
-        .erd-history-item {
-            padding: 8px 0;
-            border-bottom: 1px solid rgba(255,255,255,.045);
-        }
-
-        .erd-history-item:first-child {
-            padding-top: 0;
-        }
-
-        .erd-history-item:last-child {
-            padding-bottom: 0;
-            border-bottom: 0;
-        }
-
-        .erd-history-item-title {
-            color: #dce6f5;
-            font-size: 10px;
-            font-weight: 650;
-            line-height: 1.4;
-            word-break: break-word;
-        }
-
-        .erd-history-item-meta {
-            margin-top: 3px;
-            color: #667895;
-            font-size: 8px;
-            line-height: 1.5;
-            word-break: break-word;
-        }
-
-        .erd-history-empty {
-            color: #61728d;
-            font-size: 9px;
-            line-height: 1.5;
-        }
-
-        .erd-history-relation {
-            padding: 9px 0;
-            border-bottom: 1px solid rgba(255,255,255,.045);
-        }
-
-        .erd-history-relation:first-child {
-            padding-top: 0;
-        }
-
-        .erd-history-relation:last-child {
-            padding-bottom: 0;
-            border-bottom: 0;
-        }
-
-        .erd-history-relation-top {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-        }
-
-        .erd-history-relation-name {
-            color: #dce6f5;
-            font-size: 10px;
-            font-weight: 700;
-        }
+        .erd-history-relation { padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,.045); }
+        .erd-history-relation:first-child { padding-top: 0; }
+        .erd-history-relation:last-child { padding-bottom: 0; border-bottom: 0; }
+        .erd-history-relation-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+        .erd-history-relation-name { color: #dce6f5; font-size: 10.5px; font-weight: 700; }
 
         .erd-history-status {
             flex: 0 0 auto;
-            padding: 3px 5px;
+            padding: 3px 6px;
             border-radius: 4px;
-            font-size: 7px;
+            font-size: 7.5px;
             font-weight: 750;
             text-transform: uppercase;
         }
+        .erd-history-status.matched { background: rgba(85,201,138,.12); color: #79dda5; }
+        .erd-history-status.database_only { background: rgba(216,174,99,.12); color: #d9b875; }
+        .erd-history-status.model_only { background: rgba(120,165,245,.12); color: #9dbdff; }
+        .erd-history-status.ran { background: rgba(85,201,138,.12); color: #79dda5; }
+        .erd-history-status.pending { background: rgba(216,174,99,.12); color: #d9b875; }
+        .erd-history-status.unknown { background: rgba(255,255,255,.08); color: #8da2c2; }
 
-        .erd-history-status.matched {
-            background: rgba(85,201,138,.11);
-            color: #79dda5;
-        }
-
-        .erd-history-status.database_only {
-            background: rgba(216,174,99,.11);
-            color: #d9b875;
-        }
-
-        .erd-history-status.model_only {
-            background: rgba(120,165,245,.11);
-            color: #9dbdff;
-        }
-
-        .erd-history-relation-path {
-            margin-top: 5px;
-            color: #8799b4;
-            font-size: 8px;
-            line-height: 1.5;
-            word-break: break-word;
-        }
-
-        .erd-history-relation-source {
-            margin-top: 5px;
-            display: flex;
-            flex-wrap: wrap;
-            gap: 4px;
-        }
+        .erd-history-relation-path { margin-top: 5px; color: #9fb0cc; font-size: 9px; line-height: 1.5; word-break: break-word; }
+        .erd-history-relation-source { margin-top: 5px; display: flex; flex-wrap: wrap; gap: 4px; }
 
         .erd-history-tag {
             padding: 3px 5px;
             border-radius: 4px;
-            background: rgba(255,255,255,.045);
-            color: #8092ae;
-            font-size: 7px;
+            background: rgba(255,255,255,.05);
+            color: #889bb8;
+            font-size: 7.5px;
             font-weight: 650;
         }
-
-        .erd-history-tag.source-model {
-            color: #9dbdff;
-        }
-
-        .erd-history-tag.source-migration {
-            color: #d9b875;
-        }
+        .erd-history-tag.source-model { color: #9dbdff; }
+        .erd-history-tag.source-migration { color: #d9b875; }
 
         .erd-view-selector {
             position: fixed;
             left: 18px;
-            top: 88px;
-            width: 145px;
-            padding: 11px;
+            top: 84px;
+            width: 155px;
+            padding: 10px;
             border: 1px solid rgba(151,176,220,.12);
             border-radius: 10px;
             background: rgba(14,22,39,.94);
@@ -786,12 +708,10 @@
             z-index: 30;
         }
 
-        .erd-table-history.open ~ .erd-view-selector {
-            left: 365px;
-        }
+        .erd-table-history.open ~ .erd-view-selector { left: 382px; }
 
         .erd-selector-title {
-            margin-bottom: 8px;
+            margin-bottom: 7px;
             color: #8192ad;
             font-size: 9px;
             font-weight: 750;
@@ -799,514 +719,27 @@
             letter-spacing: .6px;
         }
 
-        .erd-view-options {
-            display: flex;
-            gap: 4px;
-        }
+        .erd-view-options { display: flex; gap: 4px; }
 
         .erd-view-option {
             flex: 1;
-            height: 30px;
+            height: 29px;
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 6px;
+            gap: 5px;
             border: 1px solid transparent;
             border-radius: 6px;
             background: transparent;
             color: #6e7f9b;
             cursor: pointer;
-            font-size: 9px;
+            font-size: 9.5px;
             font-weight: 650;
         }
-
-        .erd-view-option:hover {
-            background: rgba(255,255,255,.035);
-            color: #dce6f5;
-        }
-
-        .erd-view-option.active {
-            background: rgba(77,131,232,.12);
-            border-color: rgba(77,131,232,.22);
-            color: #a4c2ff;
-        }
-
-        .erd-view-radio {
-            width: 7px;
-            height: 7px;
-            border-radius: 50%;
-            border: 1px solid #5e7190;
-        }
-
-        .erd-view-option.active .erd-view-radio {
-            border-color: #78a5f5;
-            background: #78a5f5;
-            box-shadow: 0 0 0 2px rgba(120,165,245,.12);
-        }
-
-        .erd-table-selector {
-            position: fixed;
-            top: 88px;
-            right: 18px;
-            width: 220px;
-            max-height: calc(100vh - 155px);
-            display: flex;
-            flex-direction: column;
-            border: 1px solid rgba(151,176,220,.12);
-            border-radius: 10px;
-            background: rgba(14,22,39,.95);
-            box-shadow: 0 14px 35px rgba(0,0,0,.28);
-            backdrop-filter: blur(10px);
-            z-index: 30;
-        }
-
-        .erd-table-selector-header {
-            padding: 11px;
-            border-bottom: 1px solid rgba(151,176,220,.08);
-        }
-
-        .erd-table-selector-title-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 8px;
-        }
-
-        .erd-table-selector-title {
-            color: #dce6f5;
-            font-size: 10px;
-            font-weight: 750;
-        }
-
-        .erd-table-selector-count {
-            color: #647693;
-            font-size: 9px;
-        }
-
-        .erd-selector-search {
-            width: 100%;
-            height: 30px;
-            padding: 0 9px;
-            outline: none;
-            border: 1px solid rgba(151,176,220,.1);
-            border-radius: 6px;
-            background: #0a1222;
-            color: #eaf1fb;
-            font-size: 9px;
-        }
-
-        .erd-selector-search::placeholder {
-            color: #586984;
-        }
-
-        .erd-selector-search:focus {
-            border-color: rgba(116,153,216,.35);
-        }
-
-        .erd-selector-actions {
-            display: flex;
-            gap: 5px;
-            margin-top: 7px;
-        }
-
-        .erd-selector-action {
-            flex: 1;
-            height: 26px;
-            border: 1px solid rgba(151,176,220,.09);
-            border-radius: 5px;
-            background: rgba(255,255,255,.025);
-            color: #7f91ad;
-            cursor: pointer;
-            font-size: 8px;
-            font-weight: 650;
-        }
-
-        .erd-selector-action:hover {
-            background: rgba(255,255,255,.055);
-            color: #dce6f5;
-        }
-
-        .erd-table-list {
-            overflow-y: auto;
-            padding: 5px;
-            scrollbar-width: thin;
-            scrollbar-color: #273754 transparent;
-        }
-
-        .erd-table-list::-webkit-scrollbar {
-            width: 5px;
-        }
-
-        .erd-table-list::-webkit-scrollbar-thumb {
-            background: #273754;
-            border-radius: 10px;
-        }
-
-        .erd-table-item {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            padding: 7px;
-            border-radius: 6px;
-            color: #9baac0;
-            cursor: pointer;
-            font-size: 9px;
-        }
-
-        .erd-table-item:hover {
-            background: rgba(255,255,255,.035);
-            color: #e3ebf8;
-        }
-
-        .erd-table-item input {
-            width: 12px;
-            height: 12px;
-            margin: 0;
-            accent-color: #5f8ee5;
-        }
-
-        .erd-table-item-name {
-            min-width: 0;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-        }
-
-        .erd-table-item.filtered {
-            display: none;
-        }
-
-        .erd-bottom {
-            position: fixed;
-            left: 0;
-            right: 0;
-            bottom: 32px;
-            height: 40px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 0 18px;
-            pointer-events: none;
-            z-index: 20;
-        }
-
-        .erd-info {
-            display: flex;
-            align-items: center;
-            gap: 7px;
-            padding: 7px 10px;
-            border: 1px solid rgba(151,176,220,.09);
-            border-radius: 7px;
-            background: rgba(11,18,33,.88);
-            color: #62728c;
-            font-size: 9px;
-            backdrop-filter: blur(8px);
-        }
-
-        .erd-info-dot {
-            width: 6px;
-            height: 6px;
-            border-radius: 50%;
-            background: #55c98a;
-            box-shadow: 0 0 8px rgba(85,201,138,.45);
-        }
-
-        .erd-controls {
-            display: flex;
-            align-items: center;
-            gap: 3px;
-            padding: 4px;
-            border: 1px solid rgba(151,176,220,.1);
-            border-radius: 8px;
-            background: rgba(11,18,33,.9);
-            pointer-events: auto;
-            backdrop-filter: blur(8px);
-            margin-bottom: 10px; 
-        }
-
-        .erd-control {
-            width: 27px;
-            height: 27px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 5px;
-            background: transparent;
-            color: #71829d;
-            cursor: pointer;
-            font-size: 11px;
-        }
-
-        .erd-control:hover {
-            background: rgba(255,255,255,.05);
-            color: #dce6f5;
-        }
-
-        .erd-zoom-value {
-            min-width: 40px;
-            text-align: center;
-            color: #687996;
-            font-size: 8px;
-            font-weight: 650;
-        }
-
-        .erd-empty {
-            position: absolute;
-            inset: 0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-direction: column;
-            text-align: center;
-            color: #71809c;
-        }
-
-        .erd-empty-icon {
-            width: 48px;
-            height: 48px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin-bottom: 13px;
-            border: 1px solid rgba(116,153,216,.16);
-            border-radius: 13px;
-            background: #111d32;
-            color: #8fb4ff;
-            font-size: 19px;
-            font-weight: 800;
-        }
-
-        .erd-empty-title {
-            margin-bottom: 6px;
-            color: #dce6f5;
-            font-size: 15px;
-            font-weight: 700;
-        }
-
-        .erd-empty-text {
-            max-width: 360px;
-            margin-bottom: 15px;
-            color: #61728d;
-            font-size: 10px;
-            line-height: 1.6;
-        }
-
-        .erd-toast {
-            position: fixed;
-            right: 20px;
-            bottom: 85px;
-            z-index: 200;
-            padding: 10px 14px;
-            border: 1px solid rgba(255,255,255,.08);
-            border-radius: 8px;
-            background: #17233a;
-            color: #dce6f5;
-            box-shadow: 0 15px 35px rgba(0,0,0,.35);
-            font-size: 10px;
-            opacity: 0;
-            transform: translateY(8px);
-            pointer-events: none;
-            transition: .2s ease;
-        }
-
-        .erd-toast.show {
-            opacity: 1;
-            transform: translateY(0);
-        }
-
-        .erd-footer {
-            height: 32px;
-            min-height: 32px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-top: 1px solid rgba(255,255,255,.06);
-            background: #0d1425;
-            color: #596982;
-            font-size: 9px;
-            z-index: 100;
-        }
-
-        .erd-footer strong {
-            margin-left: 4px;
-            color: #8192ad;
-            font-weight: 600;
-        }
-
-        .erd-relation-line {
-            fill: none;
-            stroke: #5f7fae;
-            stroke-width: 1.5;
-            opacity: .55;
-            marker-end: url(#erd-arrow);
-            transition: .15s ease;
-        }
-
-        .erd-relation-line:hover {
-            opacity: .9;
-            stroke-width: 2;
-        }
-
-        .erd-flow-particle {
-            fill: #8fb8ff;
-            opacity: .95;
-            filter: url(#erd-particle-glow);
-        }
-
-        .erd-flow-particle-halo {
-            fill: #6f9fe9;
-            opacity: .22;
-            filter: url(#erd-particle-glow);
-        }
-
-        @media (max-width: 1100px) {
-            .erd-brand-subtitle {
-                display: none;
-            }
-
-            .erd-table-selector {
-                width: 190px;
-            }
-
-            .erd-search {
-                width: 180px;
-            }
-
-            .erd-table-history {
-                width: 300px;
-            }
-        }
-
-        @media (max-width: 800px) {
-            .erd-brand {
-                min-width: auto;
-            }
-
-            .erd-brand-copy {
-                display: none;
-            }
-
-            .erd-navbar-filters {
-                margin-left: 0;
-            }
-
-            .erd-table-selector {
-                width: 180px;
-            }
-
-            .erd-view-selector {
-                left: 10px;
-            }
-
-            .erd-table-selector {
-                right: 10px;
-            }
-
-            .erd-search {
-                width: 150px;
-            }
-
-            .erd-table-history {
-                left: 10px;
-                width: min(320px, calc(100vw - 20px));
-            }
-
-            .erd-table-history.open ~ .erd-view-selector {
-                left: 10px;
-                top: auto;
-                bottom: 80px;
-            }
-        }
-
-        @media (max-width: 600px) {
-            .erd-header {
-                padding: 0 10px;
-                gap: 8px;
-            }
-
-            .erd-logo {
-                width: 34px;
-                height: 34px;
-                flex-basis: 34px;
-            }
-
-            .erd-navbar-filter {
-                width: 31px;
-                height: 30px;
-            }
-
-            .erd-search {
-                width: 120px;
-            }
-
-            .erd-button {
-                padding: 0 10px;
-            }
-
-            .erd-button-text {
-                display: none;
-            }
-
-            .erd-table-selector {
-                width: 165px;
-            }
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-            .erd-flow-particle,
-            .erd-flow-particle-halo {
-                display: none;
-            }
-        }
-
-
-        /* =====================================================
-           REFINED RELATION COLORS
-           ===================================================== */
-
-        :root {
-            --relation-belongsTo: #78a5f5;
-            --relation-hasOne: #55c98a;
-            --relation-hasMany: #a78bfa;
-            --relation-belongsToMany: #f2b35d;
-            --relation-hasOneThrough: #4dd0e1;
-            --relation-hasManyThrough: #2dd4bf;
-            --relation-morphOne: #f472b6;
-            --relation-morphMany: #fb7185;
-            --relation-morphTo: #fb923c;
-            --relation-morphToMany: #e879f9;
-            --relation-morphedByMany: #c084fc;
-            --relation-unknown: #667995;
-        }
-
-        .erd-relation-line {
-            stroke: var(--relation-color, #667995) !important;
-            stroke-width: 1.7;
-            opacity: .66;
-            marker-end: url(#erd-arrow);
-            vector-effect: non-scaling-stroke;
-        }
-
-        .erd-relation-line:hover {
-            opacity: .96;
-            stroke-width: 2.6;
-        }
-
-        .erd-flow-particle {
-            fill: var(--relation-color, #78a5f5) !important;
-            opacity: .98;
-            filter: url(#erd-particle-glow);
-        }
-
-        .erd-flow-particle-halo {
-            fill: var(--relation-color, #78a5f5) !important;
-            opacity: .25;
-            filter: url(#erd-particle-glow);
-        }
-
-        /* =====================================================
-           TABLE DRAWER REFINEMENT
-           ===================================================== */
+        .erd-view-option:hover { background: rgba(255,255,255,.035); color: #dce6f5; }
+        .erd-view-option.active { background: rgba(77,131,232,.12); border-color: rgba(77,131,232,.22); color: #a4c2ff; }
+        .erd-view-radio { width: 7px; height: 7px; border-radius: 50%; border: 1px solid #5e7190; }
+        .erd-view-option.active .erd-view-radio { border-color: #78a5f5; background: #78a5f5; box-shadow: 0 0 0 2px rgba(120,165,245,.12); }
 
         .erd-table-drawer-toggle {
             position: fixed;
@@ -1329,13 +762,7 @@
             z-index: 90;
             transition: width .18s ease, background .18s ease, color .18s ease;
         }
-
-        .erd-table-drawer-toggle:hover {
-            width: 44px;
-            background: #172640;
-            color: #e1ebfb;
-        }
-
+        .erd-table-drawer-toggle:hover { width: 44px; background: #172640; color: #e1ebfb; }
         .erd-table-drawer-toggle-inner {
             display: flex;
             align-items: center;
@@ -1349,10 +776,6 @@
             text-transform: uppercase;
         }
 
-        .erd-table-drawer-toggle i {
-            font-size: 11px;
-        }
-
         .erd-table-drawer-backdrop {
             position: fixed;
             inset: 0;
@@ -1363,41 +786,32 @@
             z-index: 95;
             transition: opacity .2s ease;
         }
-
-        .erd-table-drawer-backdrop.open {
-            opacity: 1;
-            pointer-events: auto;
-        }
+        .erd-table-drawer-backdrop.open { opacity: 1; pointer-events: auto; }
 
         .erd-table-selector {
-            top: 82px !important;
-            right: 13px !important;
+            position: fixed;
+            top: 82px;
+            right: 13px;
             bottom: 48px;
-            width: 282px !important;
-            max-height: none !important;
-            z-index: 100 !important;
+            width: 282px;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid rgba(151,176,220,.12);
+            border-radius: 10px;
+            background: rgba(14,22,39,.97);
+            box-shadow: 0 14px 35px rgba(0,0,0,.35);
+            backdrop-filter: blur(10px);
+            z-index: 100;
             transform: translateX(calc(100% + 28px));
             opacity: 0;
             pointer-events: none;
             transition: transform .24s cubic-bezier(.22,.61,.36,1), opacity .20s ease;
         }
+        .erd-table-selector.open { transform: translateX(0); opacity: 1; pointer-events: auto; }
 
-        .erd-table-selector.open {
-            transform: translateX(0);
-            opacity: 1;
-            pointer-events: auto;
-        }
-
-        .erd-table-selector-title-row {
-            align-items: center;
-        }
-
-        .erd-table-selector-title-wrap {
-            display: flex;
-            align-items: center;
-            gap: 7px;
-        }
-
+        .erd-table-selector-header { padding: 11px; border-bottom: 1px solid rgba(151,176,220,.08); }
+        .erd-table-selector-title-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+        .erd-table-selector-title-wrap { display: flex; align-items: center; gap: 7px; }
         .erd-table-selector-title-icon {
             width: 25px;
             height: 25px;
@@ -1409,6 +823,8 @@
             color: #8fb5ff;
             font-size: 10px;
         }
+        .erd-table-selector-title { color: #dce6f5; font-size: 11px; font-weight: 750; }
+        .erd-table-selector-count { color: #647693; font-size: 9.5px; }
 
         .erd-table-drawer-close {
             width: 27px;
@@ -1421,25 +837,56 @@
             color: #7386a4;
             cursor: pointer;
         }
+        .erd-table-drawer-close:hover { background: rgba(255,255,255,.08); color: #edf3fc; }
 
-        .erd-table-drawer-close:hover {
-            background: rgba(255,255,255,.08);
-            color: #edf3fc;
+        .erd-selector-search {
+            width: 100%;
+            height: 30px;
+            padding: 0 9px;
+            outline: none;
+            border: 1px solid rgba(151,176,220,.1);
+            border-radius: 6px;
+            background: #0a1222;
+            color: #eaf1fb;
+            font-size: 10px;
+        }
+        .erd-selector-actions { display: flex; gap: 5px; margin-top: 7px; }
+        .erd-selector-action {
+            flex: 1;
+            height: 26px;
+            border: 1px solid rgba(151,176,220,.09);
+            border-radius: 5px;
+            background: rgba(255,255,255,.025);
+            color: #7f91ad;
+            cursor: pointer;
+            font-size: 9px;
+            font-weight: 650;
+        }
+        .erd-selector-action:hover { background: rgba(255,255,255,.055); color: #dce6f5; }
+
+        .erd-table-list {
+            overflow-y: auto;
+            padding: 5px;
+            scrollbar-width: thin;
+            scrollbar-color: #273754 transparent;
         }
 
-        .erd-table-item-dot {
-            width: 5px;
-            height: 5px;
-            flex: 0 0 5px;
-            border-radius: 50%;
-            background: #596b88;
+        .erd-table-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 7px;
+            border-radius: 6px;
+            color: #9baac0;
+            cursor: pointer;
+            font-size: 10px;
         }
-
-        .erd-table-item-dot.relational {
-            background: #78a5f5;
-            box-shadow: 0 0 7px rgba(120,165,245,.50);
-        }
-
+        .erd-table-item:hover { background: rgba(255,255,255,.035); color: #e3ebf8; }
+        .erd-table-item.filtered { display: none; }
+        .erd-table-item input { width: 13px; height: 13px; margin: 0; accent-color: #5f8ee5; }
+        .erd-table-item-dot { width: 5px; height: 5px; flex: 0 0 5px; border-radius: 50%; background: #596b88; }
+        .erd-table-item-dot.relational { background: #78a5f5; box-shadow: 0 0 7px rgba(120,165,245,.50); }
+        .erd-table-item-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .erd-table-item-history {
             width: 22px;
             height: 22px;
@@ -1452,31 +899,20 @@
             cursor: pointer;
             opacity: 0;
         }
-
-        .erd-table-item:hover .erd-table-item-history {
-            opacity: 1;
-        }
-
-        .erd-table-item-history:hover {
-            background: rgba(255,255,255,.06);
-            color: #a9c4f7;
-        }
-
-        /* =====================================================
-           RELATION LEGEND
-           ===================================================== */
+        .erd-table-item:hover .erd-table-item-history { opacity: 1; }
+        .erd-table-item-history:hover { background: rgba(255,255,255,.06); color: #a9c4f7; }
 
         .erd-relation-legend {
             position: fixed;
             left: 16px;
             bottom: 74px;
-            width: 225px;
+            width: 265px;
             padding: 10px 11px;
-            border: 1px solid rgba(151,176,220,.10);
+            border: 1px solid rgba(151,176,220,.12);
             border-radius: 9px;
-            background: rgba(9,15,28,.91);
+            background: rgba(9,15,28,.93);
             backdrop-filter: blur(10px);
-            box-shadow: 0 12px 30px rgba(0,0,0,.24);
+            box-shadow: 0 12px 30px rgba(0,0,0,.28);
             z-index: 30;
         }
 
@@ -1485,7 +921,7 @@
             align-items: center;
             justify-content: space-between;
             padding-bottom: 7px;
-            border-bottom: 1px solid rgba(255,255,255,.05);
+            border-bottom: 1px solid rgba(255,255,255,.06);
         }
 
         .erd-relation-legend-title {
@@ -1493,19 +929,38 @@
             align-items: center;
             gap: 6px;
             color: #a9b9d0;
-            font-size: 8px;
+            font-size: 8.5px;
             font-weight: 750;
             text-transform: uppercase;
             letter-spacing: .55px;
         }
+        .erd-relation-legend-title i { color: #82a9e8; }
+        .erd-relation-legend-count { color: #6a7d9c; font-size: 8px; }
 
-        .erd-relation-legend-title i {
-            color: #82a9e8;
+        .erd-source-pills {
+            display: flex;
+            gap: 4px;
+            padding-top: 7px;
+            padding-bottom: 7px;
+            border-bottom: 1px solid rgba(255,255,255,.05);
         }
 
-        .erd-relation-legend-count {
-            color: #596b87;
-            font-size: 7px;
+        .erd-source-pill {
+            flex: 1;
+            height: 23px;
+            border: 1px solid rgba(151,176,220,.1);
+            border-radius: 5px;
+            background: rgba(255,255,255,.02);
+            color: #798ca9;
+            font-size: 8.5px;
+            font-weight: 650;
+            cursor: pointer;
+        }
+        .erd-source-pill:hover { color: #dbe7fa; background: rgba(255,255,255,.05); }
+        .erd-source-pill.active {
+            background: rgba(77,131,232,.15);
+            border-color: rgba(77,131,232,.32);
+            color: #9ec0ff;
         }
 
         .erd-relation-legend-list {
@@ -1513,7 +968,7 @@
             flex-wrap: wrap;
             gap: 6px 10px;
             padding-top: 8px;
-            max-height: 86px;
+            max-height: 92px;
             overflow-y: auto;
         }
 
@@ -1522,489 +977,334 @@
             align-items: center;
             gap: 5px;
             color: #7587a2;
-            font-size: 7px;
+            font-size: 8px;
+        }
+        .erd-relation-legend-dot { width: 7px; height: 7px; flex: 0 0 7px; border-radius: 50%; box-shadow: 0 0 7px currentColor; }
+        .erd-relation-legend-item strong { color: #b5c3d9; font-weight: 650; }
+        .erd-legend-line-guide { display: flex; gap: 10px; padding-top: 7px; margin-top: 7px; border-top: 1px solid rgba(255,255,255,.05); font-size: 8px; color: #7183a0; }
+        .erd-legend-line-sample { display: inline-flex; align-items: center; gap: 5px; }
+        .erd-legend-line-sample span { display: inline-block; width: 16px; border-top: 2px solid #86a9e6; }
+        .erd-legend-line-sample.dashed span { border-top-style: dashed; }
+
+        .erd-bottom {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 32px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 18px;
+            pointer-events: none;
+            z-index: 20;
         }
 
-        .erd-relation-legend-dot {
-            width: 7px;
-            height: 7px;
-            flex: 0 0 7px;
-            border-radius: 50%;
-            box-shadow: 0 0 7px currentColor;
+        .erd-info {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            padding: 7px 10px;
+            border: 1px solid rgba(151,176,220,.09);
+            border-radius: 7px;
+            background: rgba(11,18,33,.9);
+            color: #7688a6;
+            font-size: 9.5px;
+            backdrop-filter: blur(8px);
         }
 
-        .erd-relation-legend-item strong {
-            color: #a4b3c9;
-            font-weight: 650;
+        .erd-info-dot { width: 6px; height: 6px; border-radius: 50%; background: #55c98a; box-shadow: 0 0 8px rgba(85,201,138,.45); }
+
+        .erd-controls {
+            display: flex;
+            align-items: center;
+            gap: 3px;
+            padding: 4px;
+            border: 1px solid rgba(151,176,220,.1);
+            border-radius: 8px;
+            background: rgba(11,18,33,.92);
+            pointer-events: auto;
+            backdrop-filter: blur(8px);
+            margin-bottom: 10px;
         }
 
+        .erd-control {
+            width: 27px;
+            height: 27px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 5px;
+            background: transparent;
+            color: #71829d;
+            cursor: pointer;
+            font-size: 11px;
+        }
+        .erd-control:hover { background: rgba(255,255,255,.05); color: #dce6f5; }
+        .erd-zoom-value { min-width: 40px; text-align: center; color: #7a8ca8; font-size: 8.5px; font-weight: 650; }
+
+        .erd-empty {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            text-align: center;
+            color: #71809c;
+        }
+        .erd-empty-icon {
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 13px;
+            border: 1px solid rgba(116,153,216,.16);
+            border-radius: 13px;
+            background: #111d32;
+            color: #8fb4ff;
+            font-size: 19px;
+            font-weight: 800;
+        }
+        .erd-empty-title { margin-bottom: 6px; color: #dce6f5; font-size: 15px; font-weight: 700; }
+        .erd-empty-text { max-width: 360px; margin-bottom: 15px; color: #61728d; font-size: 11px; line-height: 1.6; }
+
+        .erd-toast {
+            position: fixed;
+            right: 20px;
+            bottom: 85px;
+            z-index: 200;
+            padding: 10px 14px;
+            border: 1px solid rgba(255,255,255,.08);
+            border-radius: 8px;
+            background: #17233a;
+            color: #dce6f5;
+            box-shadow: 0 15px 35px rgba(0,0,0,.35);
+            font-size: 10.5px;
+            opacity: 0;
+            transform: translateY(8px);
+            pointer-events: none;
+            transition: .2s ease;
+        }
+        .erd-toast.show { opacity: 1; transform: translateY(0); }
+
+        .erd-footer {
+            height: 32px;
+            min-height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-top: 1px solid rgba(255,255,255,.06);
+            background: #0d1425;
+            color: #596982;
+            font-size: 9.5px;
+            z-index: 100;
+        }
+        .erd-footer strong { margin-left: 4px; color: #8192ad; font-weight: 600; }
+
+        @media (max-width: 1050px) {
+            .erd-brand-subtitle { display: none; }
+            .erd-search { width: 160px; }
+        }
         @media (max-width: 800px) {
-            .erd-table-selector {
-                top: 76px !important;
-                right: 8px !important;
-                bottom: 45px;
-                width: min(300px,calc(100vw - 16px)) !important;
-            }
-
-            .erd-relation-legend {
-                left: 10px;
-                bottom: 73px;
-                width: 190px;
-            }
+            .erd-brand-copy { display: none; }
+            .erd-navbar-filters { margin-left: 0; }
+            .erd-search { width: 130px; }
+            .erd-button-text { display: none; }
+            .erd-table-history { left: 10px; width: min(320px, calc(100vw - 20px)); }
+            .erd-relation-legend { left: 10px; bottom: 73px; width: 215px; }
         }
-
+        @media (prefers-reduced-motion: reduce) {
+            .erd-flow-particle, .erd-flow-particle-halo { display: none; }
+        }
     </style>
 </head>
-
 <body>
 
 <div class="erd-app">
-
     <header class="erd-header">
-
         <div class="erd-brand">
-
-            <div class="erd-logo">
-                E
-            </div>
-
+            <div class="erd-logo">E</div>
             <div class="erd-brand-copy">
-
-                <div class="erd-brand-title">
-                    {{ config('app.name') }} ERD
-                </div>
-
-                <div class="erd-brand-subtitle">
-                    Database schema visualizer
-                </div>
-
+                <div class="erd-brand-title">{{ config('app.name') }} ERD</div>
+                <div class="erd-brand-subtitle">Column-level schema &amp; Eloquent visualizer</div>
             </div>
 
             <div class="erd-navbar-filters">
-
-                <button
-                    type="button"
-                    class="erd-navbar-filter active"
-                    data-table-filter="relational"
-                    data-tooltip="Relational tables"
-                    aria-label="Show relational tables"
-                >
+                <button type="button" class="erd-navbar-filter active" data-table-filter="all" data-tooltip="All tables" aria-label="Show all tables">
+                    <i class="fa-solid fa-border-all"></i>
+                </button>
+                <button type="button" class="erd-navbar-filter" data-table-filter="relational" data-tooltip="Relational tables" aria-label="Show relational tables">
                     <i class="fa-solid fa-code-branch"></i>
                 </button>
-
-                <button
-                    type="button"
-                    class="erd-navbar-filter"
-                    data-table-filter="non-relational"
-                    data-tooltip="Non-relational tables"
-                    aria-label="Show non-relational tables"
-                >
+                <button type="button" class="erd-navbar-filter" data-table-filter="non-relational" data-tooltip="Non-relational tables" aria-label="Show non-relational tables">
                     <i class="fa-solid fa-layer-group"></i>
                 </button>
-
             </div>
-
         </div>
 
         <div class="erd-toolbar">
-
             <div class="erd-search-wrap">
-
-                <span class="erd-search-icon">
-                    <i class="fa-solid fa-magnifying-glass"></i>
-                </span>
-
-                <input
-                    type="search"
-                    id="tableSearch"
-                    class="erd-search"
-                    placeholder="Search tables..."
-                    autocomplete="off"
-                >
-
+                <span class="erd-search-icon"><i class="fa-solid fa-magnifying-glass"></i></span>
+                <input type="search" id="tableSearch" class="erd-search" placeholder="Search tables or columns..." autocomplete="off">
             </div>
 
-            <button
-                type="button"
-                class="erd-button primary"
-                id="analyzeButton"
-            >
-                <span class="erd-button-icon">
-                    <i class="fa-solid fa-wand-magic-sparkles"></i>
-                </span>
-
-                <span class="erd-button-text">
-                    Analyze Schema
-                </span>
+            <button type="button" class="erd-button" id="resetLayoutButton" title="Reset auto-layout">
+                <span class="erd-button-icon"><i class="fa-solid fa-diagram-project"></i></span>
+                <span class="erd-button-text">Auto Layout</span>
             </button>
 
-            <button
-                type="button"
-                class="erd-button"
-                id="refreshButton"
-                style="display:none;"
-            >
-                <span class="erd-button-icon">
-                    <i class="fa-solid fa-arrows-rotate"></i>
-                </span>
+            <div class="erd-dropdown" id="exportDropdown">
+                <button type="button" class="erd-button" id="exportToggle" title="Export diagram">
+                    <span class="erd-button-icon"><i class="fa-solid fa-download"></i></span>
+                    <span class="erd-button-text">Export</span>
+                </button>
+                <div class="erd-dropdown-menu">
+                    <button type="button" class="erd-dropdown-item" id="exportSvgBtn">
+                        <i class="fa-solid fa-vector-square"></i> Export SVG
+                    </button>
+                    <button type="button" class="erd-dropdown-item" id="exportJsonBtn">
+                        <i class="fa-solid fa-file-code"></i> Export JSON
+                    </button>
+                </div>
+            </div>
 
-                <span class="erd-button-text">
-                    Refresh
-                </span>
+            <button type="button" class="erd-button primary" id="analyzeButton">
+                <span class="erd-button-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></span>
+                <span class="erd-button-text">Analyze Schema</span>
             </button>
 
+            <button type="button" class="erd-button" id="refreshButton" style="display:none;">
+                <span class="erd-button-icon"><i class="fa-solid fa-arrows-rotate"></i></span>
+                <span class="erd-button-text">Refresh</span>
+            </button>
         </div>
-
     </header>
 
-    <main
-        class="erd-main"
-        id="erdCanvas"
-    >
-
-        <div
-            class="erd-stage"
-            id="erdStage"
-        >
-
-            <svg
-                class="erd-relations"
-                id="erdRelations"
-                width="5000"
-                height="5000"
-                viewBox="0 0 5000 5000"
-                preserveAspectRatio="none"
-            >
-
+    <main class="erd-main" id="erdCanvas">
+        <div class="erd-stage" id="erdStage">
+            <svg class="erd-relations" id="erdRelations" width="5000" height="5000" viewBox="0 0 5000 5000" preserveAspectRatio="none">
                 <defs>
-
-                    <marker
-                        id="erd-arrow"
-                        markerWidth="8"
-                        markerHeight="8"
-                        refX="7"
-                        refY="4"
-                        orient="auto"
-                        markerUnits="strokeWidth"
-                    >
-                        <path
-                            d="M0,0 L8,4 L0,8 Z"
-                            fill="context-stroke"
-                        />
+                    <marker id="erd-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth">
+                        <path d="M0,0 L8,4 L0,8 Z" fill="context-stroke"/>
                     </marker>
-
-                    <filter
-                        id="erd-particle-glow"
-                        x="-100%"
-                        y="-100%"
-                        width="300%"
-                        height="300%"
-                    >
-                        <feGaussianBlur
-                            stdDeviation="2.5"
-                            result="blur"
-                        />
-
+                    <filter id="erd-particle-glow" x="-100%" y="-100%" width="300%" height="300%">
+                        <feGaussianBlur stdDeviation="2.5" result="blur"/>
                         <feMerge>
                             <feMergeNode in="blur"/>
                             <feMergeNode in="SourceGraphic"/>
                         </feMerge>
-
                     </filter>
-
                 </defs>
-
                 <g id="erdRelationLines"></g>
-
             </svg>
-
-            <div
-                class="erd-workspace"
-                id="erdWorkspace"
-            ></div>
-
+            <div class="erd-workspace" id="erdWorkspace"></div>
         </div>
 
-        <div
-            class="erd-table-history"
-            id="erdTableHistory"
-        >
-
+        <div class="erd-table-history" id="erdTableHistory">
             <div class="erd-history-header">
-
                 <div class="erd-history-heading">
-
-                    <div
-                        class="erd-history-title"
-                        id="erdHistoryTitle"
-                    >
-                        Table History
-                    </div>
-
-                    <div
-                        class="erd-history-subtitle"
-                        id="erdHistorySubtitle"
-                    >
-                        Select a table to inspect its history.
-                    </div>
-
+                    <div class="erd-history-title" id="erdHistoryTitle">Table Inspector</div>
+                    <div class="erd-history-subtitle" id="erdHistorySubtitle">Select a table to inspect its schema and history.</div>
                 </div>
-
-                <button
-                    type="button"
-                    class="erd-history-close"
-                    id="erdHistoryClose"
-                    title="Close history"
-                >
+                <button type="button" class="erd-history-close" id="erdHistoryClose" title="Close inspector">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
-
             </div>
-
-            <div
-                class="erd-history-body"
-                id="erdHistoryBody"
-            ></div>
-
+            <div class="erd-history-body" id="erdHistoryBody"></div>
         </div>
 
-        <div
-            class="erd-view-selector"
-            id="erdViewSelector"
-        >
-
-            <div class="erd-selector-title">
-                View Mode
-            </div>
-
+        <div class="erd-view-selector" id="erdViewSelector">
+            <div class="erd-selector-title">View Mode</div>
             <div class="erd-view-options">
-
-                <button
-                    type="button"
-                    class="erd-view-option active"
-                    data-view-mode="simple"
-                >
+                <button type="button" class="erd-view-option" data-view-mode="simple">
                     <span class="erd-view-radio"></span>
                     <span>Simple</span>
                 </button>
-
-                <button
-                    type="button"
-                    class="erd-view-option"
-                    data-view-mode="detailed"
-                >
+                <button type="button" class="erd-view-option active" data-view-mode="detailed">
                     <span class="erd-view-radio"></span>
                     <span>Detailed</span>
                 </button>
-
             </div>
-
         </div>
 
-        <aside
-            class="erd-table-selector"
-            id="erdTableSelector"
-        >
-
+        <aside class="erd-table-selector" id="erdTableSelector">
             <div class="erd-table-selector-header">
-
                 <div class="erd-table-selector-title-row">
-
                     <div class="erd-table-selector-title-wrap">
-
-                        <div class="erd-table-selector-title-icon">
-                            <i class="fa-solid fa-table-list"></i>
-                        </div>
-
-                        <div>
-                            <div class="erd-table-selector-title">
-                                Tables
-                            </div>
-                        </div>
-
+                        <div class="erd-table-selector-title-icon"><i class="fa-solid fa-table-list"></i></div>
+                        <div class="erd-table-selector-title">Tables</div>
                     </div>
-
-                    <div
-                        class="erd-table-selector-count"
-                        id="tableSelectorCount"
-                    >
-                        0 / 0
-                    </div>
-
-                    <button
-                        type="button"
-                        class="erd-table-drawer-close"
-                        id="erdTableDrawerClose"
-                        title="Close tables"
-                        aria-label="Close tables"
-                    >
+                    <div class="erd-table-selector-count" id="tableSelectorCount">0 / 0</div>
+                    <button type="button" class="erd-table-drawer-close" id="erdTableDrawerClose" title="Close tables" aria-label="Close tables">
                         <i class="fa-solid fa-xmark"></i>
                     </button>
-
                 </div>
-
-                <input
-                    type="search"
-                    class="erd-selector-search"
-                    id="tableSelectorSearch"
-                    placeholder="Find table..."
-                    autocomplete="off"
-                >
-
+                <input type="search" class="erd-selector-search" id="tableSelectorSearch" placeholder="Find table..." autocomplete="off">
                 <div class="erd-selector-actions">
-
-                    <button
-                        type="button"
-                        class="erd-selector-action"
-                        id="selectAllTables"
-                    >
-                        Select All
-                    </button>
-
-                    <button
-                        type="button"
-                        class="erd-selector-action"
-                        id="clearAllTables"
-                    >
-                        Clear
-                    </button>
-
+                    <button type="button" class="erd-selector-action" id="selectAllTables">Select All</button>
+                    <button type="button" class="erd-selector-action" id="clearAllTables">Clear</button>
                 </div>
-
             </div>
-
-            <div
-                class="erd-table-list"
-                id="erdTableList"
-            ></div>
-
+            <div class="erd-table-list" id="erdTableList"></div>
         </aside>
 
-
-
-        <!-- Refined tables drawer -->
-        <button
-            type="button"
-            class="erd-table-drawer-toggle"
-            id="erdTableDrawerToggle"
-            aria-expanded="false"
-            aria-label="Open tables"
-            title="Tables"
-        >
+        <button type="button" class="erd-table-drawer-toggle" id="erdTableDrawerToggle" aria-expanded="false" aria-label="Open tables" title="Tables">
             <span class="erd-table-drawer-toggle-inner">
                 <i class="fa-solid fa-table-list"></i>
                 <span>Tables</span>
             </span>
         </button>
 
-        <div
-            class="erd-table-drawer-backdrop"
-            id="erdTableDrawerBackdrop"
-        ></div>
+        <div class="erd-table-drawer-backdrop" id="erdTableDrawerBackdrop"></div>
 
-        <!-- Relation type legend -->
-        <div
-            class="erd-relation-legend"
-            id="erdRelationLegend"
-        >
+        <div class="erd-relation-legend" id="erdRelationLegend">
             <div class="erd-relation-legend-header">
                 <div class="erd-relation-legend-title">
                     <i class="fa-solid fa-code-branch"></i>
-                    Relation Types
+                    Relations
                 </div>
-                <div
-                    class="erd-relation-legend-count"
-                    id="relationLegendCount"
-                >0</div>
+                <div class="erd-relation-legend-count" id="relationLegendCount">0</div>
             </div>
-            <div
-                class="erd-relation-legend-list"
-                id="erdRelationLegendList"
-            ></div>
+            <div class="erd-source-pills" id="relationSourcePills">
+                <button type="button" class="erd-source-pill active" data-source-filter="all">All</button>
+                <button type="button" class="erd-source-pill" data-source-filter="migration">FK</button>
+                <button type="button" class="erd-source-pill" data-source-filter="model">Model</button>
+                <button type="button" class="erd-source-pill" data-source-filter="matched">Matched</button>
+            </div>
+            <div class="erd-relation-legend-list" id="erdRelationLegendList"></div>
+            <div class="erd-legend-line-guide">
+                <span class="erd-legend-line-sample"><span></span> DB Foreign Key</span>
+                <span class="erd-legend-line-sample dashed"><span></span> Model Only</span>
+            </div>
         </div>
 
         <div class="erd-bottom">
-
             <div class="erd-info">
-
                 <span class="erd-info-dot"></span>
-
-                <span id="tableCount">
-                    0 tables
-                </span>
-
-                <span>
-                    ·
-                </span>
-
-                <span id="modelCount">
-                    0 models
-                </span>
-
-                <span>
-                    ·
-                </span>
-
-                <span id="relationCount">
-                    0 relations
-                </span>
-
+                <span id="tableCount">0 tables</span>
+                <span>·</span>
+                <span id="modelCount">0 models</span>
+                <span>·</span>
+                <span id="relationCount">0 relations</span>
             </div>
 
             <div class="erd-controls">
-
-                <button
-                    type="button"
-                    class="erd-control"
-                    id="zoomOut"
-                    title="Zoom out"
-                >
-                    <i class="fa-solid fa-minus"></i>
-                </button>
-
-                <span
-                    class="erd-zoom-value"
-                    id="zoomValue"
-                >
-                    100%
-                </span>
-
-                <button
-                    type="button"
-                    class="erd-control"
-                    id="zoomIn"
-                    title="Zoom in"
-                >
-                    <i class="fa-solid fa-plus"></i>
-                </button>
-
-                <button
-                    type="button"
-                    class="erd-control"
-                    id="resetView"
-                    title="Reset view"
-                >
-                    <i class="fa-solid fa-expand"></i>
-                </button>
-
+                <button type="button" class="erd-control" id="zoomOut" title="Zoom out"><i class="fa-solid fa-minus"></i></button>
+                <span class="erd-zoom-value" id="zoomValue">100%</span>
+                <button type="button" class="erd-control" id="zoomIn" title="Zoom in"><i class="fa-solid fa-plus"></i></button>
+                <button type="button" class="erd-control" id="resetView" title="Reset view"><i class="fa-solid fa-expand"></i></button>
             </div>
-
         </div>
-
     </main>
 
-    <div
-        class="erd-toast"
-        id="erdToast"
-    ></div>
+    <div class="erd-wire-tooltip" id="erdWireTooltip"></div>
+    <div class="erd-toast" id="erdToast"></div>
 
     <footer class="erd-footer">
-        Developed by
-        <strong>
-            Karthik Guggilapu
-        </strong>
+        Developed by <strong>Karthik Guggilapu</strong>
     </footer>
-
 </div>
 
 <script>
@@ -2017,3105 +1317,49 @@
         'layout' => $layout ?? [],
     ]) !!};
 
-    const canvas =
-        document.getElementById('erdCanvas');
-
-    const stage =
-        document.getElementById('erdStage');
-
-    const workspace =
-        document.getElementById('erdWorkspace');
-
-    const relationLines =
-        document.getElementById('erdRelationLines');
-
-    const searchInput =
-        document.getElementById('tableSearch');
-
-    const analyzeButton =
-        document.getElementById('analyzeButton');
-
-    const refreshButton =
-        document.getElementById('refreshButton');
-
-    const tableCount =
-        document.getElementById('tableCount');
-
-    const modelCount =
-        document.getElementById('modelCount');
-
-    const relationCount =
-        document.getElementById('relationCount');
-
-    const zoomInButton =
-        document.getElementById('zoomIn');
-
-    const zoomOutButton =
-        document.getElementById('zoomOut');
-
-    const resetViewButton =
-        document.getElementById('resetView');
-
-    const zoomValue =
-        document.getElementById('zoomValue');
-
-    const toast =
-        document.getElementById('erdToast');
-
-    const tableSelector =
-        document.getElementById('erdTableSelector');
-
-    const tableList =
-        document.getElementById('erdTableList');
-
-    const tableSelectorSearch =
-        document.getElementById('tableSelectorSearch');
-
-    const tableSelectorCount =
-        document.getElementById('tableSelectorCount');
-
-    const selectAllTables =
-        document.getElementById('selectAllTables');
-
-    const clearAllTables =
-        document.getElementById('clearAllTables');
-
-    const historyPanel =
-        document.getElementById('erdTableHistory');
-
-    const historyTitle =
-        document.getElementById('erdHistoryTitle');
-
-    const historySubtitle =
-        document.getElementById('erdHistorySubtitle');
-
-    const historyBody =
-        document.getElementById('erdHistoryBody');
-
-    const historyClose =
-        document.getElementById('erdHistoryClose');
-
-    const viewModeButtons =
-        document.querySelectorAll(
-            '[data-view-mode]'
-        );
-
-    const navbarFilterButtons =
-        document.querySelectorAll(
-            '[data-table-filter]'
-        );
-
-    let tableElements = [];
-
-    let selectedTables = new Set();
-
-    let selectedHistoryTable = null;
-
-    let viewMode = 'simple';
-
-    let tableFilter = 'relational';
-
-    let zoom = 1;
-
-    let panX = 0;
-
-    let panY = 0;
-
-    let isPanning = false;
-
-    let panStartX = 0;
-
-    let panStartY = 0;
-
-    let initialPanX = 0;
-
-    let initialPanY = 0;
-
-    const SVG_NS =
-        'http://www.w3.org/2000/svg';
-
-
-    function normalizeTableName(
-        value
-    ) {
-        return String(
-            value ?? ''
-        )
-            .trim()
-            .toLowerCase();
-    }
-
-
-    function getTables() {
-        const migrations =
-            window.ERD.migrations?.migrations ?? [];
-
-        const tables =
-            new Map();
-
-        migrations.forEach(
-            migration => {
-
-                const migrationTables =
-                    migration.tables ?? [];
-
-                migrationTables.forEach(
-                    table => {
-
-                        if (!table.name) {
-                            return;
-                        }
-
-                        const key =
-                            normalizeTableName(
-                                table.name
-                            );
-
-                        if (!tables.has(key)) {
-
-                            tables.set(
-                                key,
-                                {
-                                    name:
-                                        table.name,
-
-                                    columns:
-                                        table.columns ?? [],
-
-                                    operation:
-                                        table.operation ??
-                                        'table',
-
-                                    migration:
-                                        migration.file ??
-                                        migration.id ??
-                                        null
-                                }
-                            );
-
-                            return;
-                        }
-
-                        const existing =
-                            tables.get(key);
-
-                        if (
-                            table.operation ===
-                            'create'
-                        ) {
-                            existing.columns =
-                                table.columns ??
-                                existing.columns;
-                        }
-
-                        if (
-                            table.columns?.length
-                        ) {
-
-                            const existingNames =
-                                new Set(
-                                    existing.columns.map(
-                                        column =>
-                                            normalizeTableName(
-                                                column.name
-                                            )
-                                    )
-                                );
-
-                            table.columns.forEach(
-                                column => {
-
-                                    const columnName =
-                                        normalizeTableName(
-                                            column.name
-                                        );
-
-                                    if (
-                                        columnName &&
-                                        !existingNames.has(
-                                            columnName
-                                        )
-                                    ) {
-                                        existing.columns.push(
-                                            column
-                                        );
-                                    }
-
-                                }
-                            );
-                        }
-
-                        existing.operation =
-                            table.operation ??
-                            existing.operation;
-
-                        existing.migration =
-                            migration.file ??
-                            existing.migration;
-                    }
-                );
-            }
-        );
-
-        return [
-            ...tables.values()
-        ];
-    }
-
-
-    function getRelations() {
-        return (
-            window.ERD.relations?.relations ??
-            []
-        );
-    }
-
-
-    function getHistory() {
-        return (
-            window.ERD.history?.tables ??
-            []
-        );
-    }
-
-
-    function getRelationEndpoint(
-        relation,
-        side
-    ) {
-        if (side === 'from') {
-
-            return normalizeTableName(
-                relation.from_table ??
-                relation.from ??
-                relation.table
-            );
-        }
-
-        return normalizeTableName(
-            relation.to_table ??
-            relation.to ??
-            relation.referenced_table
-        );
-    }
-
-
-    function getRelationshipTables() {
-        const relationshipTables =
-            new Set();
-
-        getRelations().forEach(
-            relation => {
-
-                const from =
-                    getRelationEndpoint(
-                        relation,
-                        'from'
-                    );
-
-                const to =
-                    getRelationEndpoint(
-                        relation,
-                        'to'
-                    );
-
-                if (from) {
-                    relationshipTables.add(
-                        from
-                    );
-                }
-
-                if (to) {
-                    relationshipTables.add(
-                        to
-                    );
-                }
-            }
-        );
-
-        return relationshipTables;
-    }
-
-
-    function matchesTableFilter(
-        tableName
-    ) {
-        const relationshipTables =
-            getRelationshipTables();
-
-        const normalized =
-            normalizeTableName(
-                tableName
-            );
-
-        if (
-            tableFilter ===
-            'relational'
-        ) {
-            return relationshipTables.has(
-                normalized
-            );
-        }
-
-        if (
-            tableFilter ===
-            'non-relational'
-        ) {
-            return !relationshipTables.has(
-                normalized
-            );
-        }
-
-        return true;
-    }
-
-
-    function renderTables() {
-        workspace.innerHTML = '';
-
-        tableElements = [];
-
-        clearRelations();
-
-        const tables =
-            getTables();
-
-        const relations =
-            getRelations();
-
-        tableCount.textContent =
-            `${tables.length} table${tables.length === 1 ? '' : 's'}`;
-
-        const models =
-            window.ERD.models?.models ?? [];
-
-        modelCount.textContent =
-            `${models.length} model${models.length === 1 ? '' : 's'}`;
-
-        relationCount.textContent =
-            `${relations.length} relation${relations.length === 1 ? '' : 's'}`;
-
-        if (!tables.length) {
-
-            renderEmptyState();
-
-            refreshButton.style.display =
-                'none';
-
-            renderTableSelector();
-
-            closeHistory();
-
-            return;
-        }
-
-        const currentNames =
-            new Set(
-                tables.map(
-                    table =>
-                        normalizeTableName(
-                            table.name
-                        )
-                )
-            );
-
-        selectedTables =
-            new Set(
-                [...selectedTables]
-                    .filter(
-                        name =>
-                            currentNames.has(
-                                name
-                            )
-                    )
-            );
-
-        if (
-            selectedTables.size === 0
-        ) {
-            tables.forEach(
-                table => {
-                    selectedTables.add(
-                        normalizeTableName(
-                            table.name
-                        )
-                    );
-                }
-            );
-        }
-
-        tables.forEach(
-            (table, index) => {
-
-                const element =
-                    createTable(
-                        table,
-                        index
-                    );
-
-                tableElements.push({
-                    element,
-                    name:
-                        normalizeTableName(
-                            table.name
-                        )
-                });
-            }
-        );
-
-        renderTableSelector();
-
-        layoutTables();
-
-        applyViewMode(false);
-
-        applySearch();
-
-        refreshButton.style.display =
-            'inline-flex';
-
-        if (
-            selectedHistoryTable
-        ) {
-            const exists =
-                currentNames.has(
-                    selectedHistoryTable
-                );
-
-            if (exists) {
-                renderHistory(
-                    selectedHistoryTable
-                );
-            } else {
-                closeHistory();
-            }
-        }
-
-        resetView();
-    }
-
-
-    function renderEmptyState() {
-        workspace.innerHTML = `
-            <div class="erd-empty">
-
-                <div class="erd-empty-icon">
-                    E
-                </div>
-
-                <div class="erd-empty-title">
-                    No schema analyzed yet
-                </div>
-
-                <div class="erd-empty-text">
-                    Analyze your Laravel migrations to
-                    generate the database schema visualization.
-                </div>
-
-                <button
-                    type="button"
-                    class="erd-button primary"
-                    onclick="analyzeSchema()"
-                >
-                    <span class="erd-button-icon">
-                        <i class="fa-solid fa-wand-magic-sparkles"></i>
-                    </span>
-
-                    <span>
-                        Analyze Schema
-                    </span>
-                </button>
-
-            </div>
-        `;
-    }
-
-
-    function createTable(
-        table,
-        index
-    ) {
-        const element =
-            document.createElement(
-                'div'
-            );
-
-        element.className =
-            'erd-table';
-
-        const columns =
-            (table.columns ?? [])
-                .map(
-                    column => {
-
-                        const badges = [];
-
-                        if (column.primary) {
-                            badges.push({
-                                text: 'PK',
-                                className:
-                                    'primary'
-                            });
-                        }
-
-                        if (column.unique) {
-                            badges.push({
-                                text: 'UQ',
-                                className:
-                                    'unique'
-                            });
-                        }
-
-                        if (column.nullable) {
-                            badges.push({
-                                text: 'NULL',
-                                className: ''
-                            });
-                        }
-
-                        return `
-                            <div class="erd-column">
-
-                                <div class="erd-column-name">
-
-                                    ${escapeHtml(
-                                        column.name ??
-                                        ''
-                                    )}
-
-                                    ${
-                                        badges.length
-                                            ? `
-                                                <span class="erd-badges">
-
-                                                    ${badges
-                                                        .map(
-                                                            badge => `
-                                                                <span
-                                                                    class="erd-badge ${badge.className}"
-                                                                >
-                                                                    ${badge.text}
-                                                                </span>
-                                                            `
-                                                        )
-                                                        .join('')
-                                                    }
-
-                                                </span>
-                                            `
-                                            : ''
-                                    }
-
-                                </div>
-
-                                <div class="erd-column-type">
-                                    ${escapeHtml(
-                                        column.type ??
-                                        ''
-                                    )}
-                                </div>
-
-                            </div>
-                        `;
-                    }
-                )
-                .join('');
-
-        const columnCount =
-            (table.columns ?? []).length;
-
-        element.innerHTML = `
-            <div class="erd-table-header">
-
-                <div class="erd-table-title-row">
-
-                    <div class="erd-table-name">
-                        ${escapeHtml(
-                            table.name
-                        )}
-                    </div>
-
-                    <div class="erd-table-operation">
-                        ${escapeHtml(
-                            table.operation ??
-                            'table'
-                        )}
-                    </div>
-
-                </div>
-
-                <div class="erd-table-meta">
-                    ${escapeHtml(
-                        table.migration ??
-                        ''
-                    )}
-                </div>
-
-            </div>
-
-            <div class="erd-columns">
-
-                ${
-                    columns ||
-                    `
-                        <div class="erd-column">
-                            <div class="erd-column-name">
-                                No columns detected
-                            </div>
-                        </div>
-                    `
-                }
-
-            </div>
-
-            <div class="erd-table-footer">
-                ${columnCount}
-                column${columnCount === 1 ? '' : 's'}
-            </div>
-        `;
-
-        element.addEventListener(
-            'dblclick',
-            event => {
-                event.stopPropagation();
-
-                openHistory(
-                    normalizeTableName(
-                        table.name
-                    )
-                );
-            }
-        );
-
-        makeDraggable(
-            element
-        );
-
-        workspace.appendChild(
-            element
-        );
-
-        return element;
-    }
-
-
-    function layoutTables() {
-        const relations =
-            getRelations();
-
-        const visibleItems =
-            tableElements.filter(
-                item =>
-                    selectedTables.has(
-                        item.name
-                    )
-            );
-
-        if (!visibleItems.length) {
-            return;
-        }
-
-        const graph =
-            buildRelationGraph(
-                visibleItems,
-                relations
-            );
-
-        const components =
-            getConnectedComponents(
-                visibleItems,
-                graph
-            );
-
-        const positioned =
-            new Set();
-
-        const startX = 100;
-
-        const startY = 100;
-
-        const groupGapX = 180;
-
-        const groupGapY = 160;
-
-        let groupX =
-            startX;
-
-        let groupY =
-            startY;
-
-        const maxGroupWidth =
-            1800;
-
-        components.forEach(
-            component => {
-
-                const rows = [];
-
-                const columnGap = 90;
-
-                const rowGap = 90;
-
-                const componentWidth =
-                    component.length > 4
-                        ? 4
-                        : Math.max(
-                            1,
-                            component.length
-                        );
-
-                component.forEach(
-                    (name, index) => {
-
-                        const item =
-                            tableElements.find(
-                                candidate =>
-                                    candidate.name ===
-                                    name
-                            );
-
-                        if (!item) {
-                            return;
-                        }
-
-                        const column =
-                            index %
-                            componentWidth;
-
-                        const row =
-                            Math.floor(
-                                index /
-                                componentWidth
-                            );
-
-                        if (!rows[row]) {
-                            rows[row] = [];
-                        }
-
-                        rows[row].push(
-                            item
-                        );
-
-                        positioned.add(
-                            name
-                        );
-                    }
-                );
-
-                let componentHeight = 0;
-
-                rows.forEach(
-                    row => {
-
-                        let rowWidth = 0;
-
-                        let rowHeight = 0;
-
-                        row.forEach(
-                            item => {
-
-                                rowWidth +=
-                                    item.element.offsetWidth +
-                                    columnGap;
-
-                                rowHeight =
-                                    Math.max(
-                                        rowHeight,
-                                        item.element.offsetHeight
-                                    );
-
-                            }
-                        );
-
-                        componentHeight +=
-                            rowHeight +
-                            rowGap;
-
-                        if (
-                            groupX +
-                            rowWidth >
-                            maxGroupWidth
-                        ) {
-                            groupX =
-                                startX;
-                            groupY +=
-                                componentHeight +
-                                groupGapY;
-                        }
-
-                        let currentX =
-                            groupX;
-
-                        row.forEach(
-                            item => {
-
-                                item.element.style.left =
-                                    `${currentX}px`;
-
-                                item.element.style.top =
-                                    `${groupY + componentHeight - rowHeight - rowGap}px`;
-
-                                currentX +=
-                                    item.element.offsetWidth +
-                                    columnGap;
-
-                            }
-                        );
-                    }
-                );
-
-                groupX +=
-                    600;
-
-                if (
-                    groupX >
-                    maxGroupWidth
-                ) {
-                    groupX =
-                        startX;
-
-                    groupY +=
-                        650;
-                }
-            }
-        );
-
-        visibleItems.forEach(
-            item => {
-
-                if (
-                    positioned.has(
-                        item.name
-                    )
-                ) {
-                    return;
-                }
-
-                item.element.style.left =
-                    `${groupX}px`;
-
-                item.element.style.top =
-                    `${groupY}px`;
-
-                groupX += 420;
-
-                if (
-                    groupX >
-                    maxGroupWidth
-                ) {
-                    groupX =
-                        startX;
-
-                    groupY += 300;
-                }
-            }
-        );
-    }
-
-
-    function buildRelationGraph(
-        items,
-        relations
-    ) {
-        const allowed =
-            new Set(
-                items.map(
-                    item =>
-                        item.name
-                )
-            );
-
-        const graph =
-            new Map();
-
-        allowed.forEach(
-            name => {
-                graph.set(
-                    name,
-                    new Set()
-                );
-            }
-        );
-
-        relations.forEach(
-            relation => {
-
-                const from =
-                    getRelationEndpoint(
-                        relation,
-                        'from'
-                    );
-
-                const to =
-                    getRelationEndpoint(
-                        relation,
-                        'to'
-                    );
-
-                if (
-                    !from ||
-                    !to ||
-                    !allowed.has(from) ||
-                    !allowed.has(to)
-                ) {
-                    return;
-                }
-
-                graph
-                    .get(from)
-                    .add(to);
-
-                graph
-                    .get(to)
-                    .add(from);
-            }
-        );
-
-        return graph;
-    }
-
-
-    function getConnectedComponents(
-        items,
-        graph
-    ) {
-        const visited =
-            new Set();
-
-        const components = [];
-
-        items.forEach(
-            item => {
-
-                if (
-                    visited.has(
-                        item.name
-                    )
-                ) {
-                    return;
-                }
-
-                const component = [];
-
-                const queue = [
-                    item.name
-                ];
-
-                visited.add(
-                    item.name
-                );
-
-                while (
-                    queue.length
-                ) {
-                    const current =
-                        queue.shift();
-
-                    component.push(
-                        current
-                    );
-
-                    const neighbors =
-                        graph.get(
-                            current
-                        ) ?? new Set();
-
-                    neighbors.forEach(
-                        neighbor => {
-
-                            if (
-                                visited.has(
-                                    neighbor
-                                )
-                            ) {
-                                return;
-                            }
-
-                            visited.add(
-                                neighbor
-                            );
-
-                            queue.push(
-                                neighbor
-                            );
-                        }
-                    );
-                }
-
-                components.push(
-                    component
-                );
-            }
-        );
-
-        components.sort(
-            (a, b) =>
-                b.length -
-                a.length
-        );
-
-        return components;
-    }
-
-
-    function applyViewMode(
-        relayout = true
-    ) {
-        viewModeButtons.forEach(
-            button => {
-
-                button.classList.toggle(
-                    'active',
-                    button.dataset.viewMode ===
-                    viewMode
-                );
-            }
-        );
-
-        tableElements.forEach(
-            item => {
-
-                item.element.classList.toggle(
-                    'simple',
-                    viewMode ===
-                    'simple'
-                );
-            }
-        );
-
-        if (relayout) {
-            layoutTables();
-        }
-
-        drawRelations();
-    }
-
-
-    function renderTableSelector() {
-        const tables =
-            getTables();
-
-        tableList.innerHTML = '';
-
-        tables.forEach(
-            table => {
-
-                const name =
-                    normalizeTableName(
-                        table.name
-                    );
-
-                const item =
-                    document.createElement(
-                        'label'
-                    );
-
-                item.className =
-                    'erd-table-item';
-
-                item.dataset.name =
-                    name;
-
-                const checkbox =
-                    document.createElement(
-                        'input'
-                    );
-
-                checkbox.type =
-                    'checkbox';
-
-                checkbox.checked =
-                    selectedTables.has(
-                        name
-                    );
-
-                checkbox.addEventListener(
-                    'change',
-                    () => {
-
-                        if (
-                            checkbox.checked
-                        ) {
-                            selectedTables.add(
-                                name
-                            );
-                        } else {
-                            selectedTables.delete(
-                                name
-                            );
-
-                            if (
-                                selectedHistoryTable ===
-                                name
-                            ) {
-                                closeHistory();
-                            }
-                        }
-
-                        updateTableSelectorCount();
-
-                        applySearch();
-                    }
-                );
-
-                const label =
-                    document.createElement(
-                        'span'
-                    );
-
-                label.className =
-                    'erd-table-item-name';
-
-                label.textContent =
-                    table.name;
-
-                item.appendChild(
-                    checkbox
-                );
-
-                item.appendChild(
-                    label
-                );
-
-                item.addEventListener(
-                    'dblclick',
-                    event => {
-
-                        event.preventDefault();
-
-                        openHistory(
-                            name
-                        );
-                    }
-                );
-
-                tableList.appendChild(
-                    item
-                );
-            }
-        );
-
-        updateTableSelectorCount();
-
-        applyTableSelectorSearch();
-    }
-
-
-    function updateTableSelectorCount() {
-        const total =
-            getTables().length;
-
-        const selected =
-            selectedTables.size;
-
-        tableSelectorCount.textContent =
-            `${selected} / ${total}`;
-    }
-
-
-    function applyTableSelectorSearch() {
-        const search =
-            tableSelectorSearch.value
-                .trim()
-                .toLowerCase();
-
-        tableList
-            .querySelectorAll(
-                '.erd-table-item'
-            )
-            .forEach(
-                item => {
-
-                    item.classList.toggle(
-                        'filtered',
-                        !!search &&
-                        !item.dataset.name.includes(
-                            search
-                        )
-                    );
-                }
-            );
-    }
-
-
-    function selectAll() {
-        getTables().forEach(
-            table => {
-
-                selectedTables.add(
-                    normalizeTableName(
-                        table.name
-                    )
-                );
-            }
-        );
-
-        tableList
-            .querySelectorAll(
-                'input[type="checkbox"]'
-            )
-            .forEach(
-                checkbox => {
-                    checkbox.checked = true;
-                }
-            );
-
-        updateTableSelectorCount();
-
-        applySearch();
-    }
-
-
-    function clearAll() {
-        selectedTables.clear();
-
-        tableList
-            .querySelectorAll(
-                'input[type="checkbox"]'
-            )
-            .forEach(
-                checkbox => {
-                    checkbox.checked = false;
-                }
-            );
-
-        updateTableSelectorCount();
-
-        closeHistory();
-
-        applySearch();
-    }
-
-
-    function applySearch() {
-        const search =
-            searchInput.value
-                .trim()
-                .toLowerCase();
-
-        tableElements.forEach(
-            item => {
-
-                const selected =
-                    selectedTables.has(
-                        item.name
-                    );
-
-                const matchesSearch =
-                    !search ||
-                    item.name.includes(
-                        search
-                    );
-
-                const matchesFilter =
-                    matchesTableFilter(
-                        item.name
-                    );
-
-                item.element.classList.toggle(
-                    'hidden',
-                    !(
-                        selected &&
-                        matchesSearch &&
-                        matchesFilter
-                    )
-                );
-            }
-        );
-
-        drawRelations();
-    }
-
-
-    function clearRelations() {
-        relationLines.innerHTML = '';
-    }
-
-
-    function getTableElement(
-        tableName
-    ) {
-        const normalized =
-            normalizeTableName(
-                tableName
-            );
-
-        const item =
-            tableElements.find(
-                table =>
-                    table.name ===
-                    normalized
-            );
-
-        return item?.element ?? null;
-    }
-
-
-    function getElementRect(
-        element
-    ) {
-        return {
-            left:
-                parseFloat(
-                    element.style.left
-                ) || 0,
-
-            top:
-                parseFloat(
-                    element.style.top
-                ) || 0,
-
-            width:
-                element.offsetWidth,
-
-            height:
-                element.offsetHeight
-        };
-    }
-
-
-    function getConnectionPoint(
-        fromElement,
-        toElement
-    ) {
-        const from =
-            getElementRect(
-                fromElement
-            );
-
-        const to =
-            getElementRect(
-                toElement
-            );
-
-        const fromCenterX =
-            from.left +
-            from.width / 2;
-
-        const fromCenterY =
-            from.top +
-            from.height / 2;
-
-        const toCenterX =
-            to.left +
-            to.width / 2;
-
-        const toCenterY =
-            to.top +
-            to.height / 2;
-
-        const deltaX =
-            toCenterX -
-            fromCenterX;
-
-        const deltaY =
-            toCenterY -
-            fromCenterY;
-
-        if (
-            Math.abs(deltaX) >=
-            Math.abs(deltaY)
-        ) {
-
-            if (deltaX >= 0) {
-                return {
-                    x:
-                        from.left +
-                        from.width,
-
-                    y:
-                        fromCenterY,
-
-                    side:
-                        'right'
-                };
-            }
-
-            return {
-                x:
-                    from.left,
-
-                y:
-                    fromCenterY,
-
-                side:
-                    'left'
-                };
-        }
-
-        if (deltaY >= 0) {
-            return {
-                x:
-                    fromCenterX,
-
-                y:
-                    from.top +
-                    from.height,
-
-                side:
-                    'bottom'
-            };
-        }
-
-        return {
-            x:
-                fromCenterX,
-
-            y:
-                from.top,
-
-            side:
-                'top'
-        };
-    }
-
-
-    function createRelationPath(
-        from,
-        to
-    ) {
-        const distanceX =
-            Math.abs(
-                to.x -
-                from.x
-            );
-
-        const distanceY =
-            Math.abs(
-                to.y -
-                from.y
-            );
-
-        const curve =
-            Math.max(
-                70,
-                Math.min(
-                    220,
-                    Math.max(
-                        distanceX,
-                        distanceY
-                    ) * .35
-                )
-            );
-
-        let c1x =
-            from.x;
-
-        let c1y =
-            from.y;
-
-        let c2x =
-            to.x;
-
-        let c2y =
-            to.y;
-
-        if (
-            from.side ===
-            'right'
-        ) {
-            c1x += curve;
-        } else if (
-            from.side ===
-            'left'
-        ) {
-            c1x -= curve;
-        } else if (
-            from.side ===
-            'bottom'
-        ) {
-            c1y += curve;
-        } else {
-            c1y -= curve;
-        }
-
-        if (
-            to.side ===
-            'right'
-        ) {
-            c2x += curve;
-        } else if (
-            to.side ===
-            'left'
-        ) {
-            c2x -= curve;
-        } else if (
-            to.side ===
-            'bottom'
-        ) {
-            c2y += curve;
-        } else {
-            c2y -= curve;
-        }
-
-        return `
-            M ${from.x} ${from.y}
-            C
-            ${c1x} ${c1y},
-            ${c2x} ${c2y},
-            ${to.x} ${to.y}
-        `;
-    }
-
-
-    function drawRelations() {
-        clearRelations();
-
-        const relations =
-            getRelations();
-
-        if (!relations.length) {
-            return;
-        }
-
-        relations.forEach(
-            (relation, relationIndex) => {
-
-                const fromName =
-                    getRelationEndpoint(
-                        relation,
-                        'from'
-                    );
-
-                const toName =
-                    getRelationEndpoint(
-                        relation,
-                        'to'
-                    );
-
-                if (
-                    !fromName ||
-                    !toName
-                ) {
-                    return;
-                }
-
-                if (
-                    !selectedTables.has(
-                        fromName
-                    ) ||
-                    !selectedTables.has(
-                        toName
-                    )
-                ) {
-                    return;
-                }
-
-                const fromElement =
-                    getTableElement(
-                        fromName
-                    );
-
-                const toElement =
-                    getTableElement(
-                        toName
-                    );
-
-                if (
-                    !fromElement ||
-                    !toElement
-                ) {
-                    return;
-                }
-
-                if (
-                    fromElement.classList.contains(
-                        'hidden'
-                    ) ||
-                    toElement.classList.contains(
-                        'hidden'
-                    )
-                ) {
-                    return;
-                }
-
-                const from =
-                    getConnectionPoint(
-                        fromElement,
-                        toElement
-                    );
-
-                const to =
-                    getConnectionPoint(
-                        toElement,
-                        fromElement
-                    );
-
-                const pathData =
-                    createRelationPath(
-                        from,
-                        to
-                    );
-
-                const pathId =
-                    `erd-relation-${relationIndex}-${Date.now()}`;
-
-                const path =
-                    document.createElementNS(
-                        SVG_NS,
-                        'path'
-                    );
-
-                path.setAttribute(
-                    'id',
-                    pathId
-                );
-
-                path.setAttribute(
-                    'class',
-                    'erd-relation-line'
-                );
-
-                path.setAttribute(
-                    'd',
-                    pathData
-                );
-
-                path.setAttribute(
-                    'data-from',
-                    fromName
-                );
-
-                path.setAttribute(
-                    'data-to',
-                    toName
-                );
-
-                relationLines.appendChild(
-                    path
-                );
-
-                createFlowParticles(
-                    path,
-                    relationIndex
-                );
-            }
-        );
-    }
-
-
-    function createFlowParticles(
-        path,
-        index
-    ) {
-        const duration =
-            2.8 +
-            (
-                index % 4
-            ) * .35;
-
-        const particle =
-            document.createElementNS(
-                SVG_NS,
-                'circle'
-            );
-
-        particle.setAttribute(
-            'r',
-            '3'
-        );
-
-        particle.setAttribute(
-            'class',
-            'erd-flow-particle'
-        );
-
-        const animation =
-            document.createElementNS(
-                SVG_NS,
-                'animateMotion'
-            );
-
-        animation.setAttribute(
-            'dur',
-            `${duration}s`
-        );
-
-        animation.setAttribute(
-            'repeatCount',
-            'indefinite'
-        );
-
-        animation.setAttribute(
-            'rotate',
-            'auto'
-        );
-
-        const mpath =
-            document.createElementNS(
-                SVG_NS,
-                'mpath'
-            );
-
-        mpath.setAttribute(
-            'href',
-            `#${path.id}`
-        );
-
-        mpath.setAttributeNS(
-            'http://www.w3.org/1999/xlink',
-            'xlink:href',
-            `#${path.id}`
-        );
-
-        animation.appendChild(
-            mpath
-        );
-
-        particle.appendChild(
-            animation
-        );
-
-        relationLines.appendChild(
-            particle
-        );
-
-        const halo =
-            document.createElementNS(
-                SVG_NS,
-                'circle'
-            );
-
-        halo.setAttribute(
-            'r',
-            '6'
-        );
-
-        halo.setAttribute(
-            'class',
-            'erd-flow-particle-halo'
-        );
-
-        const haloAnimation =
-            document.createElementNS(
-                SVG_NS,
-                'animateMotion'
-            );
-
-        haloAnimation.setAttribute(
-            'dur',
-            `${duration}s`
-        );
-
-        haloAnimation.setAttribute(
-            'repeatCount',
-            'indefinite'
-        );
-
-        const haloPath =
-            document.createElementNS(
-                SVG_NS,
-                'mpath'
-            );
-
-        haloPath.setAttribute(
-            'href',
-            `#${path.id}`
-        );
-
-        haloPath.setAttributeNS(
-            'http://www.w3.org/1999/xlink',
-            'xlink:href',
-            `#${path.id}`
-        );
-
-        haloAnimation.appendChild(
-            haloPath
-        );
-
-        halo.appendChild(
-            haloAnimation
-        );
-
-        relationLines.appendChild(
-            halo
-        );
-    }
-
-
-    function makeDraggable(
-        element
-    ) {
-        const header =
-            element.querySelector(
-                '.erd-table-header'
-            );
-
-        if (!header) {
-            return;
-        }
-
-        let dragging = false;
-
-        let startX = 0;
-
-        let startY = 0;
-
-        let startLeft = 0;
-
-        let startTop = 0;
-
-        header.addEventListener(
-            'mousedown',
-            event => {
-
-                event.stopPropagation();
-
-                dragging = true;
-
-                startX =
-                    event.clientX;
-
-                startY =
-                    event.clientY;
-
-                startLeft =
-                    parseFloat(
-                        element.style.left
-                    ) || 0;
-
-                startTop =
-                    parseFloat(
-                        element.style.top
-                    ) || 0;
-
-                element.style.zIndex =
-                    '100';
-
-                document.body.style.userSelect =
-                    'none';
-            }
-        );
-
-        document.addEventListener(
-            'mousemove',
-            event => {
-
-                if (!dragging) {
-                    return;
-                }
-
-                const deltaX =
-                    (
-                        event.clientX -
-                        startX
-                    ) / zoom;
-
-                const deltaY =
-                    (
-                        event.clientY -
-                        startY
-                    ) / zoom;
-
-                element.style.left =
-                    `${Math.max(
-                        0,
-                        startLeft +
-                        deltaX
-                    )}px`;
-
-                element.style.top =
-                    `${Math.max(
-                        0,
-                        startTop +
-                        deltaY
-                    )}px`;
-
-                drawRelations();
-            }
-        );
-
-        document.addEventListener(
-            'mouseup',
-            () => {
-
-                if (!dragging) {
-                    return;
-                }
-
-                dragging = false;
-
-                element.style.zIndex =
-                    '';
-
-                document.body.style.userSelect =
-                    '';
-            }
-        );
-    }
-
-
-    function openHistory(
-        tableName
-    ) {
-        const normalized =
-            normalizeTableName(
-                tableName
-            );
-
-        selectedHistoryTable =
-            normalized;
-
-        historyPanel.classList.add(
-            'open'
-        );
-
-        renderHistory(
-            normalized
-        );
-
-        highlightHistoryTable(
-            normalized
-        );
-    }
-
-
-    function closeHistory() {
-        selectedHistoryTable =
-            null;
-
-        historyPanel.classList.remove(
-            'open'
-        );
-
-        historyBody.innerHTML = '';
-
-        historyTitle.textContent =
-            'Table History';
-
-        historySubtitle.textContent =
-            'Select a table to inspect its history.';
-
-        tableElements.forEach(
-            item => {
-                item.element.classList.remove(
-                    'selected-history'
-                );
-            }
-        );
-    }
-
-
-    function highlightHistoryTable(
-        tableName
-    ) {
-        tableElements.forEach(
-            item => {
-
-                item.element.classList.toggle(
-                    'selected-history',
-                    item.name ===
-                    tableName
-                );
-            }
-        );
-    }
-
-
-    function getTableHistory(
-        tableName
-    ) {
-        const normalized =
-            normalizeTableName(
-                tableName
-            );
-
-        return getHistory().find(
-            item =>
-                normalizeTableName(
-                    item.table
-                ) ===
-                normalized
-        ) ?? null;
-    }
-
-
-    function renderHistory(
-        tableName
-    ) {
-        const history =
-            getTableHistory(
-                tableName
-            );
-
-        const table =
-            getTables().find(
-                item =>
-                    normalizeTableName(
-                        item.name
-                    ) ===
-                    normalizeTableName(
-                        tableName
-                    )
-            );
-
-        historyTitle.textContent =
-            table?.name ??
-            tableName;
-
-        historySubtitle.textContent =
-            'Schema history and relationship details';
-
-        if (!history) {
-
-            historyBody.innerHTML = `
-                <div class="erd-history-section">
-
-                    <div class="erd-history-section-title">
-                        <i class="fa-solid fa-clock-rotate-left"></i>
-                        History
-                    </div>
-
-                    <div class="erd-history-content">
-
-                        <div class="erd-history-empty">
-                            No recorded history was found for this table.
-                        </div>
-
-                    </div>
-
-                </div>
-            `;
-
-            highlightHistoryTable(
-                tableName
-            );
-
-            return;
-        }
-
-        historyBody.innerHTML = `
-            ${renderMigrationHistory(
-                history.migrations ?? []
-            )}
-
-            ${renderModelHistory(
-                history.models ?? []
-            )}
-
-            ${renderRelationHistory(
-                history.relations ?? []
-            )}
-        `;
-
-        highlightHistoryTable(
-            tableName
-        );
-    }
-
-
-    function renderMigrationHistory(
-        migrations
-    ) {
-        if (!migrations.length) {
-            return `
-                <div class="erd-history-section">
-
-                    <div class="erd-history-section-title">
-                        <i class="fa-solid fa-database"></i>
-                        Migration History
-                    </div>
-
-                    <div class="erd-history-content">
-
-                        <div class="erd-history-empty">
-                            No migration history recorded.
-                        </div>
-
-                    </div>
-
-                </div>
-            `;
-        }
-
-        return `
-            <div class="erd-history-section">
-
-                <div class="erd-history-section-title">
-                    <i class="fa-solid fa-database"></i>
-                    Migration History
-                </div>
-
-                <div class="erd-history-content">
-
-                    ${migrations
-                        .map(
-                            migration => `
-                                <div class="erd-history-item">
-
-                                    <div class="erd-history-item-title">
-                                        ${escapeHtml(
-                                            migration.file ??
-                                            'Migration'
-                                        )}
-                                    </div>
-
-                                    <div class="erd-history-item-meta">
-
-                                        Operation:
-                                        ${escapeHtml(
-                                            migration.operation ??
-                                            'table'
-                                        )}
-
-                                        ${
-                                            migration.columns?.length
-                                                ? `
-                                                    ·
-                                                    ${migration.columns.length}
-                                                    column${migration.columns.length === 1 ? '' : 's'}
-                                                `
-                                                : ''
-                                        }
-
-                                    </div>
-
-                                </div>
-                            `
-                        )
-                        .join('')
-                    }
-
-                </div>
-
-            </div>
-        `;
-    }
-
-
-    function renderModelHistory(
-        models
-    ) {
-        if (!models.length) {
-            return `
-                <div class="erd-history-section">
-
-                    <div class="erd-history-section-title">
-                        <i class="fa-solid fa-cube"></i>
-                        Model
-                    </div>
-
-                    <div class="erd-history-content">
-
-                        <div class="erd-history-empty">
-                            No Eloquent model was detected for this table.
-                        </div>
-
-                    </div>
-
-                </div>
-            `;
-        }
-
-        return `
-            <div class="erd-history-section">
-
-                <div class="erd-history-section-title">
-                    <i class="fa-solid fa-cube"></i>
-                    Model
-                </div>
-
-                <div class="erd-history-content">
-
-                    ${models
-                        .map(
-                            model => {
-
-                                const modelRelations =
-                                    model.relations ?? [];
-
-                                return `
-                                    <div class="erd-history-item">
-
-                                        <div class="erd-history-item-title">
-                                            ${escapeHtml(
-                                                model.name ??
-                                                model.class ??
-                                                'Model'
-                                            )}
-                                        </div>
-
-                                        <div class="erd-history-item-meta">
-
-                                            ${escapeHtml(
-                                                model.file ??
-                                                ''
-                                            )}
-
-                                            ${
-                                                modelRelations.length
-                                                    ? `
-                                                        <br>
-                                                        ${modelRelations.length}
-                                                        Eloquent relation${modelRelations.length === 1 ? '' : 's'}
-                                                    `
-                                                    : ''
-                                            }
-
-                                        </div>
-
-                                        ${
-                                            modelRelations.length
-                                                ? `
-                                                    <div
-                                                        class="erd-history-item-meta"
-                                                        style="margin-top:6px;"
-                                                    >
-                                                        ${modelRelations
-                                                            .map(
-                                                                relation => `
-                                                                    <div style="margin-bottom:3px;">
-                                                                        ${escapeHtml(
-                                                                            relation.name ??
-                                                                            'relation'
-                                                                        )}
-                                                                        ·
-                                                                        ${escapeHtml(
-                                                                            relation.type ??
-                                                                            ''
-                                                                        )}
-                                                                        ${
-                                                                            relation.related_table
-                                                                                ? `→ ${escapeHtml(relation.related_table)}`
-                                                                                : ''
-                                                                        }
-                                                                    </div>
-                                                                `
-                                                            )
-                                                            .join('')
-                                                        }
-                                                    </div>
-                                                `
-                                                : ''
-                                        }
-
-                                    </div>
-                                `;
-                            }
-                        )
-                        .join('')
-                    }
-
-                </div>
-
-            </div>
-        `;
-    }
-
-
-    function renderRelationHistory(
-        relations
-    ) {
-        if (!relations.length) {
-            return `
-                <div class="erd-history-section">
-
-                    <div class="erd-history-section-title">
-                        <i class="fa-solid fa-code-branch"></i>
-                        Relations
-                    </div>
-
-                    <div class="erd-history-content">
-
-                        <div class="erd-history-empty">
-                            This table has no detected relationships.
-                        </div>
-
-                    </div>
-
-                </div>
-            `;
-        }
-
-        return `
-            <div class="erd-history-section">
-
-                <div class="erd-history-section-title">
-                    <i class="fa-solid fa-code-branch"></i>
-                    Relations
-                </div>
-
-                <div class="erd-history-content">
-
-                    ${relations
-                        .map(
-                            relation => {
-
-                                const from =
-                                    relation.from_table ??
-                                    relation.from ??
-                                    relation.table ??
-                                    '';
-
-                                const to =
-                                    relation.to_table ??
-                                    relation.to ??
-                                    relation.referenced_table ??
-                                    '';
-
-                                const status =
-                                    String(
-                                        relation.status ??
-                                        'matched'
-                                    )
-                                        .toLowerCase()
-                                        .replace(
-                                            /\s+/g,
-                                            '_'
-                                        );
-
-                                const source =
-                                    relation.source ??
-                                    '';
-
-                                const sourceFile =
-                                    relation.source_file ??
-                                    relation.migration ??
-                                    relation.model_file ??
-                                    '';
-
-                                const relationName =
-                                    relation.relation ??
-                                    relation.eloquent_relation ??
-                                    relation.type ??
-                                    'relationship';
-
-                                return `
-                                    <div class="erd-history-relation">
-
-                                        <div class="erd-history-relation-top">
-
-                                            <div class="erd-history-relation-name">
-                                                ${escapeHtml(
-                                                    relationName
-                                                )}
-                                            </div>
-
-                                            <span
-                                                class="erd-history-status ${escapeHtml(status)}"
-                                            >
-                                                ${escapeHtml(
-                                                    status.replace(
-                                                        /_/g,
-                                                        ' '
-                                                    )
-                                                )}
-                                            </span>
-
-                                        </div>
-
-                                        <div class="erd-history-relation-path">
-
-                                            ${escapeHtml(
-                                                from
-                                            )}
-
-                                            <i
-                                                class="fa-solid fa-arrow-right"
-                                                style="font-size:7px;margin:0 4px;"
-                                            ></i>
-
-                                            ${escapeHtml(
-                                                to
-                                            )}
-
-                                            ${
-                                                relation.foreign_key ||
-                                                relation.local_key
-                                                    ? `
-                                                        <br>
-                                                        ${
-                                                            relation.foreign_key
-                                                                ? `foreign: ${escapeHtml(relation.foreign_key)}`
-                                                                : ''
-                                                        }
-
-                                                        ${
-                                                            relation.local_key
-                                                                ? ` · local: ${escapeHtml(relation.local_key)}`
-                                                                : ''
-                                                        }
-                                                    `
-                                                    : ''
-                                            }
-
-                                        </div>
-
-                                        <div class="erd-history-relation-source">
-
-                                            ${
-                                                source
-                                                    ? `
-                                                        <span
-                                                            class="erd-history-tag ${
-                                                                source === 'model'
-                                                                    ? 'source-model'
-                                                                    : 'source-migration'
-                                                            }"
-                                                        >
-                                                            ${escapeHtml(
-                                                                source
-                                                            )}
-                                                        </span>
-                                                    `
-                                                    : ''
-                                            }
-
-                                            ${
-                                                relation.database_constraint
-                                                    ? `
-                                                        <span class="erd-history-tag">
-                                                            DB constraint
-                                                        </span>
-                                                    `
-                                                    : ''
-                                            }
-
-                                            ${
-                                                relation.eloquent_relation
-                                                    ? `
-                                                        <span class="erd-history-tag">
-                                                            Eloquent
-                                                        </span>
-                                                    `
-                                                    : ''
-                                            }
-
-                                            ${
-                                                sourceFile
-                                                    ? `
-                                                        <span class="erd-history-tag">
-                                                            ${escapeHtml(
-                                                                sourceFile
-                                                            )}
-                                                        </span>
-                                                    `
-                                                    : ''
-                                            }
-
-                                        </div>
-
-                                    </div>
-                                `;
-                            }
-                        )
-                        .join('')
-                    }
-
-                </div>
-
-            </div>
-        `;
-    }
-
-
-    function updateView() {
-        stage.style.transform =
-            `translate(${panX}px, ${panY}px) scale(${zoom})`;
-
-        zoomValue.textContent =
-            `${Math.round(
-                zoom * 100
-            )}%`;
-    }
-
-
-    function setZoom(
-        value
-    ) {
-        zoom =
-            Math.min(
-                1.8,
-                Math.max(
-                    .45,
-                    value
-                )
-            );
-
-        updateView();
-    }
-
-
-    function resetView() {
-        zoom = 1;
-
-        panX =
-            Math.max(
-                0,
-                (
-                    canvas.clientWidth -
-                    1900
-                ) / 2
-            );
-
-        panY =
-            Math.max(
-                0,
-                (
-                    canvas.clientHeight -
-                    1300
-                ) / 2
-            );
-
-        updateView();
-    }
-
-
-    canvas.addEventListener(
-        'mousedown',
-        event => {
-
-            if (
-                event.target.closest(
-                    '.erd-table'
-                )
-            ) {
-                return;
-            }
-
-            if (
-                event.target.closest(
-                    '.erd-controls'
-                )
-            ) {
-                return;
-            }
-
-            if (
-                event.target.closest(
-                    '.erd-view-selector'
-                )
-            ) {
-                return;
-            }
-
-            if (
-                event.target.closest(
-                    '.erd-table-selector'
-                )
-            ) {
-                return;
-            }
-
-            if (
-                event.target.closest(
-                    '.erd-table-history'
-                )
-            ) {
-                return;
-            }
-
-            isPanning = true;
-
-            panStartX =
-                event.clientX;
-
-            panStartY =
-                event.clientY;
-
-            initialPanX =
-                panX;
-
-            initialPanY =
-                panY;
-
-            canvas.classList.add(
-                'is-panning'
-            );
-        }
-    );
-
-
-    document.addEventListener(
-        'mousemove',
-        event => {
-
-            if (!isPanning) {
-                return;
-            }
-
-            panX =
-                initialPanX +
-                (
-                    event.clientX -
-                    panStartX
-                );
-
-            panY =
-                initialPanY +
-                (
-                    event.clientY -
-                    panStartY
-                );
-
-            updateView();
-        }
-    );
-
-
-    document.addEventListener(
-        'mouseup',
-        () => {
-
-            if (!isPanning) {
-                return;
-            }
-
-            isPanning = false;
-
-            canvas.classList.remove(
-                'is-panning'
-            );
-        }
-    );
-
-
-    canvas.addEventListener(
-        'wheel',
-        event => {
-
-            if (
-                event.target.closest(
-                    '.erd-table-selector'
-                )
-            ) {
-                return;
-            }
-
-            if (
-                event.target.closest(
-                    '.erd-view-selector'
-                )
-            ) {
-                return;
-            }
-
-            if (
-                event.target.closest(
-                    '.erd-table-history'
-                )
-            ) {
-                return;
-            }
-
-            if (!event.ctrlKey) {
-                return;
-            }
-
-            event.preventDefault();
-
-            const direction =
-                event.deltaY < 0
-                    ? .1
-                    : -.1;
-
-            setZoom(
-                zoom +
-                direction
-            );
-        },
-        {
-            passive: false
-        }
-    );
-
-
-    zoomInButton.addEventListener(
-        'click',
-        () => {
-            setZoom(
-                zoom +
-                .1
-            );
-        }
-    );
-
-
-    zoomOutButton.addEventListener(
-        'click',
-        () => {
-            setZoom(
-                zoom -
-                .1
-            );
-        }
-    );
-
-
-    resetViewButton.addEventListener(
-        'click',
-        resetView
-    );
-
-
-    historyClose.addEventListener(
-        'click',
-        event => {
-
-            event.stopPropagation();
-
-            closeHistory();
-        }
-    );
-
-
-    viewModeButtons.forEach(
-        button => {
-
-            button.addEventListener(
-                'click',
-                event => {
-
-                    event.stopPropagation();
-
-                    viewMode =
-                        button.dataset.viewMode;
-
-                    applyViewMode();
-                }
-            );
-        }
-    );
-
-
-    navbarFilterButtons.forEach(
-        button => {
-
-            button.addEventListener(
-                'click',
-                event => {
-
-                    event.stopPropagation();
-
-                    tableFilter =
-                        button.dataset.tableFilter;
-
-                    navbarFilterButtons.forEach(
-                        item => {
-
-                            item.classList.toggle(
-                                'active',
-                                item === button
-                            );
-                        }
-                    );
-
-                    applySearch();
-                }
-            );
-        }
-    );
-
-
-    tableSelectorSearch.addEventListener(
-        'input',
-        applyTableSelectorSearch
-    );
-
-
-    selectAllTables.addEventListener(
-        'click',
-        event => {
-
-            event.stopPropagation();
-
-            selectAll();
-        }
-    );
-
-
-    clearAllTables.addEventListener(
-        'click',
-        event => {
-
-            event.stopPropagation();
-
-            clearAll();
-        }
-    );
-
-
-    [
-        tableSelector,
-        tableSelectorSearch,
-        selectAllTables,
-        clearAllTables,
-        historyPanel
-    ].forEach(
-        element => {
-
-            element.addEventListener(
-                'mousedown',
-                event => {
-                    event.stopPropagation();
-                }
-            );
-
-            element.addEventListener(
-                'wheel',
-                event => {
-                    event.stopPropagation();
-                },
-                {
-                    passive: true
-                }
-            );
-        }
-    );
-
-
-    searchInput.addEventListener(
-        'input',
-        applySearch
-    );
-
-
-    async function analyzeSchema() {
-        setLoading(true);
-
-        try {
-
-            const response =
-                await fetch(
-                    '{{ route('erd.refresh') }}',
-                    {
-                        method: 'POST',
-
-                        headers: {
-                            'X-CSRF-TOKEN':
-                                document
-                                    .querySelector(
-                                        'meta[name="csrf-token"]'
-                                    )
-                                    .getAttribute(
-                                        'content'
-                                    ),
-
-                            'Accept':
-                                'application/json'
-                        }
-                    }
-                );
-
-            const data =
-                await response.json();
-
-            if (
-                !response.ok ||
-                !data.success
-            ) {
-                throw new Error(
-                    data.message ||
-                    'Schema analysis failed.'
-                );
-            }
-
-            showToast(
-                `Schema analyzed: ${data.migrations} migrations, ${data.models} models.`
-            );
-
-            await reloadRegistry();
-
-        } catch (error) {
-
-            showToast(
-                error.message ||
-                'Schema analysis failed.'
-            );
-
-        } finally {
-
-            setLoading(false);
-        }
-    }
-
-
-    async function reloadRegistry() {
-        try {
-
-            const response =
-                await fetch(
-                    window.location.href,
-                    {
-                        headers: {
-                            'Accept':
-                                'text/html'
-                        }
-                    }
-                );
-
-            const html =
-                await response.text();
-
-            const parser =
-                new DOMParser();
-
-            const documentObject =
-                parser.parseFromString(
-                    html,
-                    'text/html'
-                );
-
-            const script =
-                [
-                    ...documentObject.scripts
-                ].find(
-                    script =>
-                        script.textContent.includes(
-                            'window.ERD'
-                        )
-                );
-
-            if (!script) {
-                window.location.reload();
-                return;
-            }
-
-            const match =
-                script.textContent.match(
-                    /window\.ERD\s*=\s*(\{[\s\S]*?\});/
-                );
-
-            if (!match) {
-                window.location.reload();
-                return;
-            }
-
-            window.ERD =
-                JSON.parse(
-                    match[1]
-                );
-
-            renderTables();
-
-        } catch {
-
-            window.location.reload();
-        }
-    }
-
-
-    function setLoading(
-        loading
-    ) {
-        analyzeButton.disabled =
-            loading;
-
-        refreshButton.disabled =
-            loading;
-
-        analyzeButton.innerHTML =
-            loading
-                ? `
-                    <span class="erd-button-icon">
-                        <i class="fa-solid fa-spinner fa-spin"></i>
-                    </span>
-
-                    <span class="erd-button-text">
-                        Analyzing...
-                    </span>
-                `
-                : `
-                    <span class="erd-button-icon">
-                        <i class="fa-solid fa-wand-magic-sparkles"></i>
-                    </span>
-
-                    <span class="erd-button-text">
-                        Analyze Schema
-                    </span>
-                `;
-
-        refreshButton.innerHTML =
-            loading
-                ? `
-                    <span class="erd-button-icon">
-                        <i class="fa-solid fa-spinner fa-spin"></i>
-                    </span>
-
-                    <span class="erd-button-text">
-                        Working...
-                    </span>
-                `
-                : `
-                    <span class="erd-button-icon">
-                        <i class="fa-solid fa-arrows-rotate"></i>
-                    </span>
-
-                    <span class="erd-button-text">
-                        Refresh
-                    </span>
-                `;
-    }
-
-
-    function showToast(
-        message
-    ) {
-        toast.textContent =
-            message;
-
-        toast.classList.add(
-            'show'
-        );
-
-        setTimeout(
-            () => {
-
-                toast.classList.remove(
-                    'show'
-                );
-
-            },
-            3000
-        );
-    }
-
-
-    function escapeHtml(
-        value
-    ) {
-        return String(value)
-            .replace(
-                /&/g,
-                '&amp;'
-            )
-            .replace(
-                /</g,
-                '&lt;'
-            )
-            .replace(
-                />/g,
-                '&gt;'
-            )
-            .replace(
-                /"/g,
-                '&quot;'
-            )
-            .replace(
-                /'/g,
-                '&#039;'
-            );
-    }
-
-
-    analyzeButton.addEventListener(
-        'click',
-        analyzeSchema
-    );
-
-
-    refreshButton.addEventListener(
-        'click',
-        analyzeSchema
-    );
-
-
-
-    /* =========================================================
-       REFINED RELATION TYPE COLORS + DRAWER + LAYOUT
-       ========================================================= */
+    const canvas = document.getElementById('erdCanvas');
+    const stage = document.getElementById('erdStage');
+    const workspace = document.getElementById('erdWorkspace');
+    const relationLines = document.getElementById('erdRelationLines');
+    const searchInput = document.getElementById('tableSearch');
+    const analyzeButton = document.getElementById('analyzeButton');
+    const refreshButton = document.getElementById('refreshButton');
+    const resetLayoutButton = document.getElementById('resetLayoutButton');
+    const exportDropdown = document.getElementById('exportDropdown');
+    const exportToggle = document.getElementById('exportToggle');
+    const exportSvgBtn = document.getElementById('exportSvgBtn');
+    const exportJsonBtn = document.getElementById('exportJsonBtn');
+    const tableCount = document.getElementById('tableCount');
+    const modelCount = document.getElementById('modelCount');
+    const relationCount = document.getElementById('relationCount');
+    const zoomInButton = document.getElementById('zoomIn');
+    const zoomOutButton = document.getElementById('zoomOut');
+    const resetViewButton = document.getElementById('resetView');
+    const zoomValue = document.getElementById('zoomValue');
+    const toast = document.getElementById('erdToast');
+    const wireTooltip = document.getElementById('erdWireTooltip');
+    const tableSelector = document.getElementById('erdTableSelector');
+    const tableList = document.getElementById('erdTableList');
+    const tableSelectorSearch = document.getElementById('tableSelectorSearch');
+    const tableSelectorCount = document.getElementById('tableSelectorCount');
+    const selectAllTables = document.getElementById('selectAllTables');
+    const clearAllTables = document.getElementById('clearAllTables');
+    const drawerToggle = document.getElementById('erdTableDrawerToggle');
+    const drawerClose = document.getElementById('erdTableDrawerClose');
+    const drawerBackdrop = document.getElementById('erdTableDrawerBackdrop');
+    const historyPanel = document.getElementById('erdTableHistory');
+    const historyTitle = document.getElementById('erdHistoryTitle');
+    const historySubtitle = document.getElementById('erdHistorySubtitle');
+    const historyBody = document.getElementById('erdHistoryBody');
+    const historyClose = document.getElementById('erdHistoryClose');
+    const viewModeButtons = document.querySelectorAll('[data-view-mode]');
+    const navbarFilterButtons = document.querySelectorAll('[data-table-filter]');
+    const sourceFilterButtons = document.querySelectorAll('[data-source-filter]');
+
+    const SVG_NS = 'http://www.w3.org/2000/svg';
 
     const ERD_RELATION_TYPES = {
+        foreignKey: { label: 'foreignKey', color: '#38bdf8' },
         belongsTo: { label: 'belongsTo', color: '#78a5f5' },
         hasOne: { label: 'hasOne', color: '#55c98a' },
         hasMany: { label: 'hasMany', color: '#a78bfa' },
@@ -5130,236 +1374,386 @@
         unknown: { label: 'relation', color: '#667995' }
     };
 
-    function getRelationTypeInfoRefined(relation) {
-        const raw =
-            relation?.type ??
-            (typeof relation?.eloquent_relation === 'string'
-                ? relation.eloquent_relation
-                : 'unknown');
+    let tableElements = [];
+    let selectedTables = new Set();
+    let selectedHistoryTable = null;
+    let viewMode = 'detailed';
+    let tableFilter = 'all';
+    let relationSourceFilter = 'all';
+    let zoom = 1;
+    let panX = 0;
+    let panY = 0;
+    let isPanning = false;
+    let panStartX = 0;
+    let panStartY = 0;
+    let initialPanX = 0;
+    let initialPanY = 0;
+    let layoutSaveTimer = null;
 
-        const type = String(raw).trim();
-
-        return ERD_RELATION_TYPES[type] ?? ERD_RELATION_TYPES.unknown;
+    function normalizeTableName(value) {
+        return String(value ?? '').trim().toLowerCase();
     }
 
-    /* Resolve singular/plural scanner differences such as
-       category -> categories, user -> users, order -> orders. */
+    function escapeHtml(value) {
+        return String(value ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;');
+    }
+
+    function getTables() {
+        const migrations = window.ERD.migrations?.migrations ?? [];
+        const tables = new Map();
+
+        migrations.forEach(migration => {
+            (migration.tables ?? []).forEach(table => {
+                if (!table.name) return;
+
+                const key = normalizeTableName(table.name);
+                const op = table.operation ?? 'table';
+
+                if (op === 'drop' || op === 'dropIfExists') {
+                    tables.delete(key);
+                    return;
+                }
+
+                if (op === 'rename' && table.to && tables.has(key)) {
+                    const renamed = tables.get(key);
+                    tables.delete(key);
+                    renamed.name = table.to;
+                    renamed.migration = migration.file ?? renamed.migration;
+                    tables.set(normalizeTableName(table.to), renamed);
+                    return;
+                }
+
+                if (!tables.has(key)) {
+                    tables.set(key, {
+                        name: table.name,
+                        columns: [...(table.columns ?? [])],
+                        indexes: [...(table.indexes ?? [])],
+                        operation: op,
+                        migration: migration.file ?? migration.id ?? null,
+                    });
+                    return;
+                }
+
+                const existing = tables.get(key);
+
+                if (op === 'create') {
+                    existing.columns = [...(table.columns ?? [])];
+                    existing.indexes = [...(table.indexes ?? [])];
+                } else {
+                    const dropped = new Set((table.dropped_columns ?? []).map(normalizeTableName));
+                    if (dropped.size) {
+                        existing.columns = existing.columns.filter(c => !dropped.has(normalizeTableName(c.name)));
+                    }
+
+                    (table.renamed_columns ?? []).forEach(rc => {
+                        const fromCol = normalizeTableName(rc.from);
+                        const found = existing.columns.find(c => normalizeTableName(c.name) === fromCol);
+                        if (found && rc.to) {
+                            found.name = rc.to;
+                        }
+                    });
+
+                    const existingNames = new Set(existing.columns.map(c => normalizeTableName(c.name)));
+                    (table.columns ?? []).forEach(column => {
+                        const colKey = normalizeTableName(column.name);
+                        if (colKey && !existingNames.has(colKey)) {
+                            existing.columns.push(column);
+                            existingNames.add(colKey);
+                        }
+                    });
+
+                    (table.indexes ?? []).forEach(idx => existing.indexes.push(idx));
+                }
+
+                existing.operation = op;
+                existing.migration = migration.file ?? existing.migration;
+            });
+        });
+
+        return [...tables.values()];
+    }
+
+    function getRelations() {
+        return window.ERD.relations?.relations ?? [];
+    }
+
+    function getFilteredRelations() {
+        return getRelations().filter(relation => {
+            if (relationSourceFilter === 'matched') {
+                return relation.status === 'matched';
+            }
+            if (relationSourceFilter === 'migration') {
+                return Boolean(relation.database_constraint);
+            }
+            if (relationSourceFilter === 'model') {
+                return Boolean(relation.eloquent_relation);
+            }
+            return true;
+        });
+    }
+
+    function getHistory() {
+        return window.ERD.history?.tables ?? [];
+    }
+
     function resolveExistingRelationTable(value) {
         const name = normalizeTableName(value);
+        if (!name) return '';
 
-        if (!name) {
-            return '';
-        }
-
-        const available = new Set(
-            getTables().map(table => normalizeTableName(table.name))
-        );
-
-        if (available.has(name)) {
-            return name;
-        }
+        const available = new Set(getTables().map(t => normalizeTableName(t.name)));
+        if (available.has(name)) return name;
 
         if (name.endsWith('ies')) {
             const singular = name.slice(0, -3) + 'y';
-            if (available.has(singular)) {
-                return singular;
-            }
+            if (available.has(singular)) return singular;
         }
-
         if (name.endsWith('s') && !name.endsWith('ss')) {
             const singular = name.slice(0, -1);
-            if (available.has(singular)) {
-                return singular;
-            }
+            if (available.has(singular)) return singular;
         }
-
-        const plural = name.endsWith('y')
-            ? name.slice(0, -1) + 'ies'
-            : name + 's';
-
-        if (available.has(plural)) {
-            return plural;
-        }
+        const plural = name.endsWith('y') ? name.slice(0, -1) + 'ies' : name + 's';
+        if (available.has(plural)) return plural;
 
         return name;
     }
 
-    /* Replace endpoint resolver so relation lines still work when
-       the registry contains singular model table names. */
-    getRelationEndpoint = function(relation, side) {
+    function getRelationEndpoint(relation, side) {
         if (side === 'from') {
-            return resolveExistingRelationTable(
-                relation.from_table ??
-                relation.from ??
-                relation.table
-            );
+            return resolveExistingRelationTable(relation.from_table ?? relation.from ?? relation.table);
         }
+        return resolveExistingRelationTable(relation.to_table ?? relation.to ?? relation.referenced_table);
+    }
 
-        return resolveExistingRelationTable(
-            relation.to_table ??
-            relation.to ??
-            relation.referenced_table
-        );
-    };
+    function getRelationColumnEndpoint(relation, side) {
+        if (side === 'from') {
+            return normalizeTableName(relation.from_column ?? relation.foreign_key ?? '');
+        }
+        return normalizeTableName(relation.to_column ?? relation.local_key ?? 'id');
+    }
 
-    function renderRefinedRelationLegend() {
+    function getRelationTypeInfo(relation) {
+        const raw = relation?.type ?? (typeof relation?.eloquent_relation === 'string' ? relation.eloquent_relation : 'unknown');
+        return ERD_RELATION_TYPES[String(raw).trim()] ?? ERD_RELATION_TYPES.unknown;
+    }
+
+    function getRelationshipTables() {
+        const set = new Set();
+        getRelations().forEach(relation => {
+            const from = getRelationEndpoint(relation, 'from');
+            const to = getRelationEndpoint(relation, 'to');
+            if (from) set.add(from);
+            if (to) set.add(to);
+        });
+        return set;
+    }
+
+    function matchesTableFilter(tableName) {
+        const relTables = getRelationshipTables();
+        const normalized = normalizeTableName(tableName);
+        if (tableFilter === 'relational') return relTables.has(normalized);
+        if (tableFilter === 'non-relational') return !relTables.has(normalized);
+        return true;
+    }
+
+    function renderRelationLegend() {
         const list = document.getElementById('erdRelationLegendList');
         const count = document.getElementById('relationLegendCount');
-
-        if (!list || !count) {
-            return;
-        }
+        if (!list || !count) return;
 
         const types = new Map();
-
-        getRelations().forEach(relation => {
-            const info = getRelationTypeInfoRefined(relation);
+        const visibleRels = getFilteredRelations();
+        visibleRels.forEach(relation => {
+            const info = getRelationTypeInfo(relation);
             types.set(info.label, info);
         });
 
-        count.textContent = types.size;
-
+        count.textContent = `${visibleRels.length}`;
         list.innerHTML = [...types.values()]
             .sort((a, b) => a.label.localeCompare(b.label))
             .map(info => `
-                <div
-                    class="erd-relation-legend-item"
-                    title="${escapeHtml(info.label)}"
-                >
-                    <span
-                        class="erd-relation-legend-dot"
-                        style="background:${info.color};color:${info.color};"
-                    ></span>
+                <div class="erd-relation-legend-item" title="${escapeHtml(info.label)}">
+                    <span class="erd-relation-legend-dot" style="background:${info.color};color:${info.color};"></span>
                     <strong>${escapeHtml(info.label)}</strong>
                 </div>
-            `)
-            .join('');
+            `).join('');
     }
 
-    const refinedDrawerToggle =
-        document.getElementById('erdTableDrawerToggle');
+    function renderTables() {
+        workspace.innerHTML = '';
+        tableElements = [];
+        clearRelations();
 
-    const refinedDrawerClose =
-        document.getElementById('erdTableDrawerClose');
+        const tables = getTables();
+        const relations = getRelations();
+        const models = window.ERD.models?.models ?? [];
 
-    const refinedDrawerBackdrop =
-        document.getElementById('erdTableDrawerBackdrop');
+        tableCount.textContent = `${tables.length} table${tables.length === 1 ? '' : 's'}`;
+        modelCount.textContent = `${models.length} model${models.length === 1 ? '' : 's'}`;
+        relationCount.textContent = `${relations.length} relation${relations.length === 1 ? '' : 's'}`;
 
-    function openRefinedTableDrawer() {
-        tableSelector.classList.add('open');
-        refinedDrawerBackdrop?.classList.add('open');
-        refinedDrawerToggle?.setAttribute('aria-expanded', 'true');
-    }
-
-    function closeRefinedTableDrawer() {
-        tableSelector.classList.remove('open');
-        refinedDrawerBackdrop?.classList.remove('open');
-        refinedDrawerToggle?.setAttribute('aria-expanded', 'false');
-    }
-
-    refinedDrawerToggle?.addEventListener('click', event => {
-        event.stopPropagation();
-
-        if (tableSelector.classList.contains('open')) {
-            closeRefinedTableDrawer();
-        } else {
-            openRefinedTableDrawer();
-        }
-    });
-
-    refinedDrawerClose?.addEventListener('click', event => {
-        event.stopPropagation();
-        closeRefinedTableDrawer();
-    });
-
-    refinedDrawerBackdrop?.addEventListener('click', closeRefinedTableDrawer);
-
-    /* Add a history shortcut to the table drawer without changing
-       the checkbox behaviour. */
-    const originalRenderTableSelector = renderTableSelector;
-
-    renderTableSelector = function() {
-        originalRenderTableSelector();
-
-        tableList
-            .querySelectorAll('.erd-table-item')
-            .forEach(item => {
-                if (item.querySelector('.erd-table-item-history')) {
-                    return;
-                }
-
-                const name = item.dataset.name;
-
-                const button = document.createElement('button');
-                button.type = 'button';
-                button.className = 'erd-table-item-history';
-                button.title = 'Open table history';
-                button.innerHTML = '<i class="fa-solid fa-clock-rotate-left"></i>';
-
-                button.addEventListener('click', event => {
-                    event.preventDefault();
-                    event.stopPropagation();
-                    openHistory(name);
-                });
-
-                item.appendChild(button);
-            });
-
-        /* Add relational indicator when the base renderer doesn't have one. */
-        const relationshipTables = getRelationshipTables();
-
-        tableList
-            .querySelectorAll('.erd-table-item')
-            .forEach(item => {
-                if (item.querySelector('.erd-table-item-dot')) {
-                    return;
-                }
-
-                const dot = document.createElement('span');
-                dot.className = 'erd-table-item-dot';
-
-                if (relationshipTables.has(item.dataset.name)) {
-                    dot.classList.add('relational');
-                }
-
-                item.insertBefore(dot, item.firstChild.nextSibling);
-            });
-    };
-
-    /* Relation-aware layered layout. Connected tables are grouped,
-       the highest-degree table becomes the root, and related tables
-       are placed by graph depth instead of a fixed grid. */
-    layoutTables = function() {
-        const visible = tableElements.filter(item =>
-            !item.element.classList.contains('hidden')
-        );
-
-        if (!visible.length) {
+        if (!tables.length) {
+            renderEmptyState();
+            refreshButton.style.display = 'none';
+            renderTableSelector();
+            renderRelationLegend();
+            closeHistory();
             return;
         }
 
-        const visibleNames = new Set(
-            visible.map(item => item.name)
-        );
+        const currentNames = new Set(tables.map(t => normalizeTableName(t.name)));
+        selectedTables = new Set([...selectedTables].filter(name => currentNames.has(name)));
+        if (selectedTables.size === 0) {
+            tables.forEach(t => selectedTables.add(normalizeTableName(t.name)));
+        }
 
-        const graph = new Map();
-
-        visible.forEach(item => {
-            graph.set(item.name, new Set());
+        const fkColumnsByTable = new Map();
+        relations.forEach(rel => {
+            if (!rel.database_constraint) return;
+            const fromT = getRelationEndpoint(rel, 'from');
+            const fromC = getRelationColumnEndpoint(rel, 'from');
+            if (fromT && fromC) {
+                if (!fkColumnsByTable.has(fromT)) fkColumnsByTable.set(fromT, new Set());
+                fkColumnsByTable.get(fromT).add(fromC);
+            }
         });
+
+        tables.forEach(table => {
+            const key = normalizeTableName(table.name);
+            const element = createTable(table, fkColumnsByTable.get(key) ?? new Set());
+            tableElements.push({ element, name: key, table });
+        });
+
+        renderTableSelector();
+        renderRelationLegend();
+        applyViewMode(false);
+        layoutTables(false);
+        applySearch();
+        refreshButton.style.display = 'inline-flex';
+
+        if (selectedHistoryTable) {
+            if (currentNames.has(selectedHistoryTable)) {
+                renderHistory(selectedHistoryTable);
+            } else {
+                closeHistory();
+            }
+        }
+
+        centerCanvasOnTables();
+    }
+
+    function renderEmptyState() {
+        workspace.innerHTML = `
+            <div class="erd-empty">
+                <div class="erd-empty-icon">E</div>
+                <div class="erd-empty-title">No schema analyzed yet</div>
+                <div class="erd-empty-text">Analyze your Laravel migrations and Eloquent models to generate the column-level schema visualization.</div>
+                <button type="button" class="erd-button primary" onclick="analyzeSchema()">
+                    <span class="erd-button-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></span>
+                    <span>Analyze Schema</span>
+                </button>
+            </div>
+        `;
+    }
+
+    function createTable(table, fkColumns) {
+        const element = document.createElement('div');
+        element.className = 'erd-table';
+        const tableKey = normalizeTableName(table.name);
+        element.dataset.table = tableKey;
+
+        const columnsHtml = (table.columns ?? []).map(column => {
+            const colKey = normalizeTableName(column.name);
+            const badges = [];
+            if (column.primary) badges.push({ text: 'PK', className: 'primary' });
+            if (fkColumns.has(colKey)) badges.push({ text: 'FK', className: 'fk' });
+            if (column.unique) badges.push({ text: 'UQ', className: 'unique' });
+            if (column.nullable) badges.push({ text: 'NULL', className: '' });
+
+            return `
+                <div class="erd-column" data-column="${escapeHtml(colKey)}">
+                    <span class="erd-col-port left"></span>
+                    <span class="erd-col-port right"></span>
+                    <div class="erd-column-name">
+                        ${escapeHtml(column.name ?? '')}
+                        ${badges.length ? `<span class="erd-badges">${badges.map(b => `<span class="erd-badge ${b.className}">${b.text}</span>`).join('')}</span>` : ''}
+                    </div>
+                    <div class="erd-column-type">${escapeHtml(column.type ?? '')}</div>
+                </div>
+            `;
+        }).join('');
+
+        const colCount = (table.columns ?? []).length;
+
+        element.innerHTML = `
+            <div class="erd-table-header">
+                <div class="erd-table-title-row">
+                    <div class="erd-table-name">${escapeHtml(table.name)}</div>
+                    <div class="erd-table-header-actions">
+                        <span class="erd-table-operation">${escapeHtml(table.operation ?? 'table')}</span>
+                        <button type="button" class="erd-table-inspect-btn" title="Inspect table &amp; history">
+                            <i class="fa-solid fa-clock-rotate-left"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="erd-table-meta">${escapeHtml(table.migration ?? '')}</div>
+            </div>
+            <div class="erd-columns">
+                ${columnsHtml || '<div class="erd-column"><div class="erd-column-name">No columns detected</div></div>'}
+            </div>
+            <div class="erd-table-footer">
+                <span>${colCount} column${colCount === 1 ? '' : 's'}</span>
+                <span>${(table.indexes ?? []).length} index${(table.indexes ?? []).length === 1 ? '' : 'es'}</span>
+            </div>
+        `;
+
+        element.querySelector('.erd-table-inspect-btn')?.addEventListener('click', event => {
+            event.stopPropagation();
+            openHistory(tableKey);
+        });
+
+        element.addEventListener('dblclick', event => {
+            event.stopPropagation();
+            openHistory(tableKey);
+        });
+
+        makeDraggable(element);
+        workspace.appendChild(element);
+
+        return element;
+    }
+
+    function layoutTables(forceAuto = false) {
+        const saved = (!forceAuto && window.ERD.layout?.tables) ? window.ERD.layout.tables : {};
+        const visible = tableElements.filter(item => !item.element.classList.contains('hidden'));
+        if (!visible.length) return;
+
+        const unsaved = [];
+        visible.forEach(item => {
+            const coords = saved[item.name];
+            if (coords && typeof coords.x === 'number' && typeof coords.y === 'number') {
+                item.element.style.left = `${Math.round(coords.x)}px`;
+                item.element.style.top = `${Math.round(coords.y)}px`;
+            } else {
+                unsaved.push(item);
+            }
+        });
+
+        if (!unsaved.length) return;
+
+        const visibleNames = new Set(unsaved.map(item => item.name));
+        const graph = new Map();
+        unsaved.forEach(item => graph.set(item.name, new Set()));
 
         getRelations().forEach(relation => {
             const from = getRelationEndpoint(relation, 'from');
             const to = getRelationEndpoint(relation, 'to');
-
-            if (!from || !to || from === to) {
-                return;
-            }
-
-            if (!visibleNames.has(from) || !visibleNames.has(to)) {
-                return;
-            }
-
+            if (!from || !to || from === to) return;
+            if (!visibleNames.has(from) || !visibleNames.has(to)) return;
             graph.get(from).add(to);
             graph.get(to).add(from);
         });
@@ -5367,11 +1761,8 @@
         const components = [];
         const visited = new Set();
 
-        visible.forEach(item => {
-            if (visited.has(item.name)) {
-                return;
-            }
-
+        unsaved.forEach(item => {
+            if (visited.has(item.name)) return;
             const component = [];
             const queue = [item.name];
             visited.add(item.name);
@@ -5379,38 +1770,21 @@
             while (queue.length) {
                 const current = queue.shift();
                 component.push(current);
-
-                [...(graph.get(current) ?? [])]
-                    .sort((a, b) => a.localeCompare(b))
-                    .forEach(neighbor => {
-                        if (visited.has(neighbor)) {
-                            return;
-                        }
-
-                        visited.add(neighbor);
-                        queue.push(neighbor);
-                    });
+                [...(graph.get(current) ?? [])].sort((a, b) => a.localeCompare(b)).forEach(neighbor => {
+                    if (visited.has(neighbor)) return;
+                    visited.add(neighbor);
+                    queue.push(neighbor);
+                });
             }
-
             components.push(component);
         });
 
-        components.sort((a, b) => {
-            if (a.length !== b.length) {
-                return b.length - a.length;
-            }
+        components.sort((a, b) => (b.length - a.length) || a[0].localeCompare(b[0]));
 
-            return a[0].localeCompare(b[0]);
-        });
-
-        const itemByName = new Map(
-            visible.map(item => [item.name, item])
-        );
-
+        const itemByName = new Map(unsaved.map(item => [item.name, item]));
         const padding = 120;
-        const nodeGapX = 70;
-        const levelGapY = 95;
-        const componentGapX = 180;
+        const nodeGapX = 95;
+        const componentGapX = 190;
         const componentGapY = 150;
         const maxLevelWidth = 1750;
         const maxCanvasX = 4650;
@@ -5421,17 +1795,10 @@
 
         components.forEach(component => {
             let root = component[0];
-
             component.forEach(name => {
-                const currentDegree = graph.get(name)?.size ?? 0;
-                const rootDegree = graph.get(root)?.size ?? 0;
-
-                if (
-                    currentDegree > rootDegree ||
-                    (currentDegree === rootDegree && name.localeCompare(root) < 0)
-                ) {
-                    root = name;
-                }
+                const d = graph.get(name)?.size ?? 0;
+                const rd = graph.get(root)?.size ?? 0;
+                if (d > rd || (d === rd && name.localeCompare(root) < 0)) root = name;
             });
 
             const levels = new Map();
@@ -5441,297 +1808,1035 @@
             while (queue.length) {
                 const current = queue.shift();
                 const depth = depths.get(current);
-
-                if (!levels.has(depth)) {
-                    levels.set(depth, []);
-                }
-
+                if (!levels.has(depth)) levels.set(depth, []);
                 levels.get(depth).push(current);
 
                 [...(graph.get(current) ?? [])]
-                    .filter(name => !depths.has(name))
-                    .sort((a, b) => {
-                        const da = graph.get(a)?.size ?? 0;
-                        const db = graph.get(b)?.size ?? 0;
-                        return db - da || a.localeCompare(b);
-                    })
+                    .filter(n => !depths.has(n))
+                    .sort((a, b) => ((graph.get(b)?.size ?? 0) - (graph.get(a)?.size ?? 0)) || a.localeCompare(b))
                     .forEach(neighbor => {
                         depths.set(neighbor, depth + 1);
                         queue.push(neighbor);
                     });
             }
 
-            /* Any isolated leftover in a malformed graph gets a new level. */
-            component.forEach(name => {
-                if (!depths.has(name)) {
-                    const last = Math.max(...levels.keys());
-                    depths.set(name, last + 1);
-
-                    if (!levels.has(last + 1)) {
-                        levels.set(last + 1, []);
-                    }
-
-                    levels.get(last + 1).push(name);
-                }
-            });
-
             let componentWidth = 0;
             let componentHeight = 0;
             const packedLevels = [];
 
-            [...levels.entries()]
-                .sort((a, b) => a[0] - b[0])
-                .forEach(([depth, names]) => {
-                    names.sort((a, b) => {
-                        if (a === root) return -1;
-                        if (b === root) return 1;
-                        return a.localeCompare(b);
-                    });
+            [...levels.entries()].sort((a, b) => a[0] - b[0]).forEach(([, names]) => {
+                names.sort((a, b) => (a === root ? -1 : b === root ? 1 : a.localeCompare(b)));
+                const rows = [];
+                let row = [];
+                let rowWidth = 0;
 
-                    const rows = [];
-                    let row = [];
-                    let rowWidth = 0;
-
-                    names.forEach(name => {
-                        const item = itemByName.get(name);
-                        if (!item) return;
-
-                        const width = item.element.offsetWidth || 292;
-                        const needed = row.length
-                            ? rowWidth + nodeGapX + width
-                            : width;
-
-                        if (row.length && needed > maxLevelWidth) {
-                            rows.push({ items: row, width: rowWidth });
-                            row = [];
-                            rowWidth = 0;
-                        }
-
-                        row.push(item);
-                        rowWidth += row.length === 1 ? width : nodeGapX + width;
-                    });
-
-                    if (row.length) {
+                names.forEach(name => {
+                    const item = itemByName.get(name);
+                    if (!item) return;
+                    const w = item.element.offsetWidth || 305;
+                    const needed = row.length ? rowWidth + nodeGapX + w : w;
+                    if (row.length && needed > maxLevelWidth) {
                         rows.push({ items: row, width: rowWidth });
+                        row = [];
+                        rowWidth = 0;
                     }
-
-                    let levelHeight = 0;
-
-                    rows.forEach(rowData => {
-                        rowData.height = Math.max(
-                            ...rowData.items.map(
-                                item => item.element.offsetHeight || 48
-                            )
-                        );
-
-                        levelHeight += rowData.height + 55;
-                        componentWidth = Math.max(
-                            componentWidth,
-                            rowData.width
-                        );
-                    });
-
-                    componentHeight += levelHeight;
-                    packedLevels.push({ depth, rows });
+                    row.push(item);
+                    rowWidth += row.length === 1 ? w : nodeGapX + w;
                 });
 
-            componentHeight = Math.max(48, componentHeight - 55);
-            componentWidth = Math.max(292, componentWidth);
+                if (row.length) rows.push({ items: row, width: rowWidth });
 
-            if (
-                cursorX !== padding &&
-                cursorX + componentWidth > maxCanvasX
-            ) {
+                let levelHeight = 0;
+                rows.forEach(rowData => {
+                    rowData.height = Math.max(...rowData.items.map(i => i.element.offsetHeight || 52));
+                    levelHeight += rowData.height + 65;
+                    componentWidth = Math.max(componentWidth, rowData.width);
+                });
+
+                componentHeight += levelHeight;
+                packedLevels.push({ rows });
+            });
+
+            componentHeight = Math.max(52, componentHeight - 65);
+            componentWidth = Math.max(305, componentWidth);
+
+            if (cursorX !== padding && cursorX + componentWidth > maxCanvasX) {
                 cursorX = padding;
                 cursorY += currentRowHeight + componentGapY;
                 currentRowHeight = 0;
             }
 
             let levelY = cursorY;
-
             packedLevels.forEach(level => {
                 level.rows.forEach(rowData => {
                     let x = cursorX + (componentWidth - rowData.width) / 2;
-
                     rowData.items.forEach(item => {
                         item.element.style.left = `${Math.round(x)}px`;
                         item.element.style.top = `${Math.round(levelY)}px`;
-                        x += item.element.offsetWidth + nodeGapX;
+                        x += (item.element.offsetWidth || 305) + nodeGapX;
                     });
-
-                    levelY += rowData.height + 55;
+                    levelY += rowData.height + 65;
                 });
             });
 
-            currentRowHeight = Math.max(
-                currentRowHeight,
-                componentHeight
-            );
-
+            currentRowHeight = Math.max(currentRowHeight, componentHeight);
             cursorX += componentWidth + componentGapX;
         });
-    };
+    }
 
-    /* Color every relation path and its animated particles. */
-    drawRelations = function() {
+    function applyViewMode(relayout = true) {
+        viewModeButtons.forEach(button => {
+            button.classList.toggle('active', button.dataset.viewMode === viewMode);
+        });
+        tableElements.forEach(item => {
+            item.element.classList.toggle('simple', viewMode === 'simple');
+        });
+        if (relayout) layoutTables(false);
+        drawRelations();
+    }
+
+    function renderTableSelector() {
+        const tables = getTables();
+        const relTables = getRelationshipTables();
+        tableList.innerHTML = '';
+
+        tables.forEach(table => {
+            const name = normalizeTableName(table.name);
+            const item = document.createElement('label');
+            item.className = 'erd-table-item';
+            item.dataset.name = name;
+
+            const checkbox = document.createElement('input');
+            checkbox.type = 'checkbox';
+            checkbox.checked = selectedTables.has(name);
+            checkbox.addEventListener('change', () => {
+                if (checkbox.checked) {
+                    selectedTables.add(name);
+                } else {
+                    selectedTables.delete(name);
+                    if (selectedHistoryTable === name) closeHistory();
+                }
+                updateTableSelectorCount();
+                applySearch();
+                layoutTables(false);
+                drawRelations();
+            });
+
+            const dot = document.createElement('span');
+            dot.className = 'erd-table-item-dot' + (relTables.has(name) ? ' relational' : '');
+
+            const label = document.createElement('span');
+            label.className = 'erd-table-item-name';
+            label.textContent = table.name;
+
+            const historyBtn = document.createElement('button');
+            historyBtn.type = 'button';
+            historyBtn.className = 'erd-table-item-history';
+            historyBtn.title = 'Inspect table';
+            historyBtn.innerHTML = '<i class="fa-solid fa-clock-rotate-left"></i>';
+            historyBtn.addEventListener('click', event => {
+                event.preventDefault();
+                event.stopPropagation();
+                openHistory(name);
+            });
+
+            item.appendChild(checkbox);
+            item.appendChild(dot);
+            item.appendChild(label);
+            item.appendChild(historyBtn);
+            tableList.appendChild(item);
+        });
+
+        updateTableSelectorCount();
+        applyTableSelectorSearch();
+    }
+
+    function updateTableSelectorCount() {
+        tableSelectorCount.textContent = `${selectedTables.size} / ${getTables().length}`;
+    }
+
+    function applyTableSelectorSearch() {
+        const search = tableSelectorSearch.value.trim().toLowerCase();
+        tableList.querySelectorAll('.erd-table-item').forEach(item => {
+            item.classList.toggle('filtered', !!search && !item.dataset.name.includes(search));
+        });
+    }
+
+    function selectAll() {
+        getTables().forEach(t => selectedTables.add(normalizeTableName(t.name)));
+        tableList.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.checked = true);
+        updateTableSelectorCount();
+        applySearch();
+        layoutTables(false);
+        drawRelations();
+    }
+
+    function clearAll() {
+        selectedTables.clear();
+        tableList.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.checked = false);
+        updateTableSelectorCount();
+        closeHistory();
+        applySearch();
+    }
+
+    function applySearch() {
+        const search = searchInput.value.trim().toLowerCase();
+        tableElements.forEach(item => {
+            const selected = selectedTables.has(item.name);
+            const matchesName = !search || item.name.includes(search);
+            const matchesCol = !search || (item.table.columns ?? []).some(c => normalizeTableName(c.name).includes(search));
+            const matchesFilter = matchesTableFilter(item.name);
+            item.element.classList.toggle('hidden', !(selected && (matchesName || matchesCol) && matchesFilter));
+        });
+        drawRelations();
+    }
+
+    function clearRelations() {
+        relationLines.innerHTML = '';
+        document.querySelectorAll('.erd-column').forEach(col => {
+            col.classList.remove('has-port-left', 'has-port-right', 'is-connected-col', 'is-relation-hover-col');
+        });
+    }
+
+    function getTableElement(tableName) {
+        const normalized = normalizeTableName(tableName);
+        return tableElements.find(t => t.name === normalized)?.element ?? null;
+    }
+
+    function getElementRect(element) {
+        return {
+            left: parseFloat(element.style.left) || 0,
+            top: parseFloat(element.style.top) || 0,
+            width: element.offsetWidth,
+            height: element.offsetHeight,
+        };
+    }
+
+    function findColumnElement(tableElement, columnName) {
+        if (!tableElement || !columnName) return null;
+        return tableElement.querySelector(`.erd-column[data-column="${CSS.escape(columnName)}"]`);
+    }
+
+    function chooseHorizontalSides(fromRect, toRect) {
+        const fromCenter = fromRect.left + fromRect.width / 2;
+        const toCenter = toRect.left + toRect.width / 2;
+        const horizontalGap = Math.abs(toCenter - fromCenter) - (fromRect.width + toRect.width) / 2;
+
+        if (horizontalGap > -30) {
+            return fromCenter <= toCenter
+                ? { fromSide: 'right', toSide: 'left' }
+                : { fromSide: 'left', toSide: 'right' };
+        }
+
+        return fromCenter <= toCenter
+            ? { fromSide: 'right', toSide: 'right' }
+            : { fromSide: 'left', toSide: 'left' };
+    }
+
+    function computeAnchorPoint(tableElement, columnName, side, slotIndex, slotCount, color) {
+        const rect = getElementRect(tableElement);
+        const x = side === 'right' ? rect.left + rect.width : rect.left;
+
+        if (viewMode === 'detailed') {
+            const colEl = findColumnElement(tableElement, columnName);
+            if (colEl) {
+                colEl.classList.add('is-connected-col');
+                colEl.classList.add(side === 'right' ? 'has-port-right' : 'has-port-left');
+                colEl.style.setProperty('--port-color', color);
+
+                const spread = slotCount > 1 ? (slotIndex - (slotCount - 1) / 2) * 5 : 0;
+                const y = rect.top + colEl.offsetTop + colEl.offsetHeight / 2 + spread;
+                return { x, y, side, colEl };
+            }
+        }
+
+        const usableHeight = Math.max(24, rect.height - 16);
+        const step = Math.min(12, usableHeight / Math.max(1, slotCount));
+        const offset = (slotIndex - (slotCount - 1) / 2) * step;
+        return { x, y: rect.top + rect.height / 2 + offset, side, colEl: null };
+    }
+
+    function createRelationPath(from, to, laneIndex, laneCount, isSelf) {
+        const laneOffset = laneCount > 1 ? (laneIndex - (laneCount - 1) / 2) * 26 : 0;
+
+        if (isSelf) {
+            const loopOut = 78 + laneIndex * 28;
+            const c1x = from.x + loopOut;
+            const c2x = to.x + loopOut;
+            return `M ${from.x} ${from.y} C ${c1x} ${from.y - 12}, ${c2x} ${to.y + 12}, ${to.x} ${to.y}`;
+        }
+
+        if (from.side === to.side) {
+            const dir = from.side === 'right' ? 1 : -1;
+            const reach = 75 + Math.abs(laneOffset) + laneIndex * 20;
+            const c1x = from.x + dir * reach;
+            const c2x = to.x + dir * reach;
+            return `M ${from.x} ${from.y} C ${c1x} ${from.y}, ${c2x} ${to.y}, ${to.x} ${to.y}`;
+        }
+
+        const distanceX = Math.abs(to.x - from.x);
+        const distanceY = Math.abs(to.y - from.y);
+        const curve = Math.max(64, Math.min(220, Math.max(distanceX, distanceY) * 0.36));
+
+        const c1x = from.side === 'right' ? from.x + curve : from.x - curve;
+        const c2x = to.side === 'right' ? to.x + curve : to.x - curve;
+        const c1y = from.y + laneOffset;
+        const c2y = to.y + laneOffset;
+
+        return `M ${from.x} ${from.y} C ${c1x} ${c1y}, ${c2x} ${c2y}, ${to.x} ${to.y}`;
+    }
+
+    function drawRelations() {
         clearRelations();
 
-        getRelations().forEach((relation, relationIndex) => {
+        const visibleRelations = [];
+        getFilteredRelations().forEach((relation, index) => {
             const fromName = getRelationEndpoint(relation, 'from');
             const toName = getRelationEndpoint(relation, 'to');
-
-            if (!fromName || !toName || fromName === toName) {
-                return;
-            }
-
-            if (
-                !selectedTables.has(fromName) ||
-                !selectedTables.has(toName)
-            ) {
-                return;
-            }
+            if (!fromName || !toName) return;
+            if (!selectedTables.has(fromName) || !selectedTables.has(toName)) return;
 
             const fromElement = getTableElement(fromName);
             const toElement = getTableElement(toName);
+            if (!fromElement || !toElement) return;
+            if (fromElement.classList.contains('hidden') || toElement.classList.contains('hidden')) return;
 
-            if (!fromElement || !toElement) {
-                return;
-            }
+            const fromCol = getRelationColumnEndpoint(relation, 'from');
+            const toCol = getRelationColumnEndpoint(relation, 'to');
+            const isSelf = fromName === toName;
 
-            if (
-                fromElement.classList.contains('hidden') ||
-                toElement.classList.contains('hidden')
-            ) {
-                return;
-            }
+            const sides = isSelf
+                ? { fromSide: 'right', toSide: 'right' }
+                : chooseHorizontalSides(getElementRect(fromElement), getElementRect(toElement));
 
-            const from = getConnectionPoint(fromElement, toElement);
-            const to = getConnectionPoint(toElement, fromElement);
-            const info = getRelationTypeInfoRefined(relation);
+            const pairKey = [fromName, toName].sort().join('||');
+            visibleRelations.push({
+                relation,
+                index,
+                fromName,
+                toName,
+                fromCol,
+                toCol,
+                fromElement,
+                toElement,
+                fromSide: sides.fromSide,
+                toSide: sides.toSide,
+                pairKey,
+                isSelf,
+            });
+        });
+
+        const pairGroups = new Map();
+        const portBuckets = new Map();
+
+        visibleRelations.forEach(item => {
+            if (!pairGroups.has(item.pairKey)) pairGroups.set(item.pairKey, []);
+            pairGroups.get(item.pairKey).push(item);
+
+            const fromBucketKey = viewMode === 'detailed'
+                ? `${item.fromName}|${item.fromSide}|${item.fromCol}`
+                : `${item.fromName}|${item.fromSide}`;
+            const toBucketKey = viewMode === 'detailed'
+                ? `${item.toName}|${item.toSide}|${item.toCol}`
+                : `${item.toName}|${item.toSide}`;
+
+            if (!portBuckets.has(fromBucketKey)) portBuckets.set(fromBucketKey, []);
+            portBuckets.get(fromBucketKey).push({ item, end: 'from' });
+
+            if (!portBuckets.has(toBucketKey)) portBuckets.set(toBucketKey, []);
+            portBuckets.get(toBucketKey).push({ item, end: 'to' });
+        });
+
+        visibleRelations.forEach(item => {
+            const info = getRelationTypeInfo(item.relation);
+            const pairList = pairGroups.get(item.pairKey);
+            const laneIndex = pairList.indexOf(item);
+            const laneCount = pairList.length;
+
+            const fromBucketKey = viewMode === 'detailed'
+                ? `${item.fromName}|${item.fromSide}|${item.fromCol}`
+                : `${item.fromName}|${item.fromSide}`;
+            const toBucketKey = viewMode === 'detailed'
+                ? `${item.toName}|${item.toSide}|${item.toCol}`
+                : `${item.toName}|${item.toSide}`;
+
+            const fromBucket = portBuckets.get(fromBucketKey);
+            const toBucket = portBuckets.get(toBucketKey);
+            const fromSlot = fromBucket.findIndex(e => e.item === item && e.end === 'from');
+            const toSlot = toBucket.findIndex(e => e.item === item && e.end === 'to');
+
+            const fromPt = computeAnchorPoint(item.fromElement, item.fromCol, item.fromSide, fromSlot, fromBucket.length, info.color);
+            const toPt = computeAnchorPoint(item.toElement, item.toCol, item.toSide, toSlot, toBucket.length, info.color);
+
+            const pathData = createRelationPath(fromPt, toPt, laneIndex, laneCount, item.isSelf);
+            const pathId = `erd-relation-${item.index}-${laneIndex}`;
 
             const path = document.createElementNS(SVG_NS, 'path');
-            const pathId = `erd-relation-${relationIndex}-${Date.now()}`;
-
             path.setAttribute('id', pathId);
-            path.setAttribute('class', 'erd-relation-line');
-            path.setAttribute('d', createRelationPath(from, to));
-            path.setAttribute('data-from', fromName);
-            path.setAttribute('data-to', toName);
+            path.setAttribute('class', 'erd-relation-line' + (!item.relation.database_constraint ? ' model-only' : ''));
+            path.setAttribute('d', pathData);
+            path.setAttribute('data-from', item.fromName);
+            path.setAttribute('data-to', item.toName);
             path.setAttribute('data-relation-type', info.label);
             path.style.setProperty('--relation-color', info.color);
 
+            const hitPath = document.createElementNS(SVG_NS, 'path');
+            hitPath.setAttribute('class', 'erd-relation-hit');
+            hitPath.setAttribute('d', pathData);
+
+            hitPath.addEventListener('mouseenter', event => {
+                path.classList.add('is-hovered');
+                item.fromElement.classList.add('is-relation-hover');
+                item.toElement.classList.add('is-relation-hover');
+                fromPt.colEl?.classList.add('is-relation-hover-col');
+                toPt.colEl?.classList.add('is-relation-hover-col');
+                showWireTooltip(event, item, info);
+            });
+
+            hitPath.addEventListener('mousemove', positionWireTooltip);
+
+            hitPath.addEventListener('mouseleave', () => {
+                path.classList.remove('is-hovered');
+                item.fromElement.classList.remove('is-relation-hover');
+                item.toElement.classList.remove('is-relation-hover');
+                fromPt.colEl?.classList.remove('is-relation-hover-col');
+                toPt.colEl?.classList.remove('is-relation-hover-col');
+                hideWireTooltip();
+            });
+
+            hitPath.addEventListener('click', event => {
+                event.stopPropagation();
+                openHistory(item.fromName);
+            });
+
             relationLines.appendChild(path);
-
-            createFlowParticlesRefined(
-                path,
-                relationIndex,
-                info.color
-            );
+            relationLines.appendChild(hitPath);
+            createFlowParticles(path, item.index, info.color);
         });
-    };
+    }
 
-    function createFlowParticlesRefined(path, relationIndex, color) {
-        const particleCount = 3;
-        const duration = 2.8 + (relationIndex % 4) * .30;
+    function showWireTooltip(event, item, info) {
+        const rel = item.relation;
+        const statusLabel = rel.status === 'matched'
+            ? 'Matched (DB FK + Eloquent)'
+            : (rel.database_constraint ? 'DB Foreign Key' : 'Eloquent Model');
+
+        const methodBadge = rel.relation ? `· ${rel.relation}()` : '';
+        const deleteBadge = rel.on_delete ? `· onDelete: ${rel.on_delete}` : '';
+        const pivotBadge = rel.pivot_table ? `· pivot: ${rel.pivot_table}` : '';
+
+        wireTooltip.innerHTML = `
+            <div class="erd-wire-tooltip-cols">
+                ${escapeHtml(item.fromName)}.${escapeHtml(item.fromCol || '?')}
+                →
+                ${escapeHtml(item.toName)}.${escapeHtml(item.toCol || '?')}
+            </div>
+            <div class="erd-wire-tooltip-meta">
+                <span style="color:${info.color};font-weight:700;">${escapeHtml(info.label)}</span>
+                <span>${escapeHtml(statusLabel)}</span>
+                <span>${escapeHtml(methodBadge)}</span>
+                <span>${escapeHtml(deleteBadge)}</span>
+                <span>${escapeHtml(pivotBadge)}</span>
+            </div>
+        `;
+        wireTooltip.classList.add('open');
+        positionWireTooltip(event);
+    }
+
+    function positionWireTooltip(event) {
+        wireTooltip.style.left = `${Math.min(window.innerWidth - 350, event.clientX + 14)}px`;
+        wireTooltip.style.top = `${Math.min(window.innerHeight - 90, event.clientY + 14)}px`;
+    }
+
+    function hideWireTooltip() {
+        wireTooltip.classList.remove('open');
+    }
+
+    function createFlowParticles(path, relationIndex, color) {
+        const particleCount = 2;
+        const duration = 2.8 + (relationIndex % 4) * 0.3;
 
         for (let index = 0; index < particleCount; index++) {
-            const halo = document.createElementNS(SVG_NS, 'circle');
-            halo.setAttribute('r', '5');
-            halo.setAttribute('class', 'erd-flow-particle-halo');
-            halo.style.setProperty('--relation-color', color);
+            ['halo', 'dot'].forEach(kind => {
+                const circle = document.createElementNS(SVG_NS, 'circle');
+                circle.setAttribute('r', kind === 'halo' ? '5' : '2.7');
+                circle.setAttribute('class', kind === 'halo' ? 'erd-flow-particle-halo' : 'erd-flow-particle');
+                circle.style.setProperty('--relation-color', color);
 
-            const haloMotion = document.createElementNS(
-                SVG_NS,
-                'animateMotion'
-            );
+                const motion = document.createElementNS(SVG_NS, 'animateMotion');
+                motion.setAttribute('dur', `${duration}s`);
+                motion.setAttribute('begin', `${index * 1.3}s`);
+                motion.setAttribute('repeatCount', 'indefinite');
+                motion.setAttribute('rotate', 'auto');
 
-            haloMotion.setAttribute('dur', `${duration}s`);
-            haloMotion.setAttribute('begin', `${index * .85}s`);
-            haloMotion.setAttribute('repeatCount', 'indefinite');
-            haloMotion.setAttribute('rotate', 'auto');
+                const mpath = document.createElementNS(SVG_NS, 'mpath');
+                mpath.setAttribute('href', `#${path.id}`);
+                mpath.setAttributeNS('http://www.w3.org/1999/xlink', 'xlink:href', `#${path.id}`);
 
-            const haloPath = document.createElementNS(SVG_NS, 'mpath');
-            haloPath.setAttribute('href', `#${path.id}`);
-            haloPath.setAttributeNS(
-                'http://www.w3.org/1999/xlink',
-                'xlink:href',
-                `#${path.id}`
-            );
-
-            haloMotion.appendChild(haloPath);
-            halo.appendChild(haloMotion);
-            relationLines.appendChild(halo);
-
-            const particle = document.createElementNS(SVG_NS, 'circle');
-            particle.setAttribute('r', '2.8');
-            particle.setAttribute('class', 'erd-flow-particle');
-            particle.style.setProperty('--relation-color', color);
-
-            const motion = document.createElementNS(
-                SVG_NS,
-                'animateMotion'
-            );
-
-            motion.setAttribute('dur', `${duration}s`);
-            motion.setAttribute('begin', `${index * .85}s`);
-            motion.setAttribute('repeatCount', 'indefinite');
-            motion.setAttribute('rotate', 'auto');
-
-            const particlePath = document.createElementNS(
-                SVG_NS,
-                'mpath'
-            );
-
-            particlePath.setAttribute('href', `#${path.id}`);
-            particlePath.setAttributeNS(
-                'http://www.w3.org/1999/xlink',
-                'xlink:href',
-                `#${path.id}`
-            );
-
-            motion.appendChild(particlePath);
-            particle.appendChild(motion);
-            relationLines.appendChild(particle);
+                motion.appendChild(mpath);
+                circle.appendChild(motion);
+                relationLines.appendChild(circle);
+            });
         }
     }
 
-    /* Keep layout synchronized with filtering, selection and view mode. */
-    searchInput.addEventListener('input', () => {
-        requestAnimationFrame(() => {
-            layoutTables();
+    function makeDraggable(element) {
+        const header = element.querySelector('.erd-table-header');
+        if (!header) return;
+
+        let dragging = false;
+        let moved = false;
+        let startX = 0;
+        let startY = 0;
+        let startLeft = 0;
+        let startTop = 0;
+
+        header.addEventListener('mousedown', event => {
+            if (event.target.closest('.erd-table-inspect-btn')) return;
+            event.stopPropagation();
+            dragging = true;
+            moved = false;
+            startX = event.clientX;
+            startY = event.clientY;
+            startLeft = parseFloat(element.style.left) || 0;
+            startTop = parseFloat(element.style.top) || 0;
+            element.style.zIndex = '100';
+            document.body.style.userSelect = 'none';
+        });
+
+        document.addEventListener('mousemove', event => {
+            if (!dragging) return;
+            const deltaX = (event.clientX - startX) / zoom;
+            const deltaY = (event.clientY - startY) / zoom;
+            if (Math.abs(deltaX) > 2 || Math.abs(deltaY) > 2) moved = true;
+            element.style.left = `${Math.max(0, startLeft + deltaX)}px`;
+            element.style.top = `${Math.max(0, startTop + deltaY)}px`;
+            drawRelations();
+        });
+
+        document.addEventListener('mouseup', () => {
+            if (!dragging) return;
+            dragging = false;
+            element.style.zIndex = '';
+            document.body.style.userSelect = '';
+            if (moved) scheduleLayoutSave();
+        });
+    }
+
+    function scheduleLayoutSave() {
+        const tables = {};
+        tableElements.forEach(item => {
+            tables[item.name] = {
+                x: Math.round(parseFloat(item.element.style.left) || 0),
+                y: Math.round(parseFloat(item.element.style.top) || 0),
+            };
+        });
+
+        window.ERD.layout = window.ERD.layout || {};
+        window.ERD.layout.tables = tables;
+
+        clearTimeout(layoutSaveTimer);
+        layoutSaveTimer = setTimeout(() => persistLayout({ tables }), 400);
+    }
+
+    async function persistLayout(payload) {
+        try {
+            await fetch('{{ route('erd.layout') }}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                    'Accept': 'application/json',
+                },
+                body: JSON.stringify(payload),
+            });
+        } catch {
+            // Non-blocking layout persistence
+        }
+    }
+
+    function openHistory(tableName) {
+        const normalized = normalizeTableName(tableName);
+        selectedHistoryTable = normalized;
+        historyPanel.classList.add('open');
+        renderHistory(normalized);
+        highlightHistoryTable(normalized);
+    }
+
+    function closeHistory() {
+        selectedHistoryTable = null;
+        historyPanel.classList.remove('open');
+        historyBody.innerHTML = '';
+        historyTitle.textContent = 'Table Inspector';
+        historySubtitle.textContent = 'Select a table to inspect its schema and history.';
+        tableElements.forEach(item => item.element.classList.remove('selected-history'));
+    }
+
+    function highlightHistoryTable(tableName) {
+        tableElements.forEach(item => item.element.classList.toggle('selected-history', item.name === tableName));
+    }
+
+    function getTableHistory(tableName) {
+        const normalized = normalizeTableName(tableName);
+        return getHistory().find(item => normalizeTableName(item.table) === normalized) ?? null;
+    }
+
+    function renderHistory(tableName) {
+        const history = getTableHistory(tableName);
+        const table = getTables().find(item => normalizeTableName(item.name) === normalizeTableName(tableName));
+
+        historyTitle.textContent = table?.name ?? tableName;
+        historySubtitle.textContent = 'Columns, migrations, Eloquent model & relations';
+
+        const columnsSection = renderColumnInspector(table);
+        if (!history) {
+            historyBody.innerHTML = `${columnsSection}<div class="erd-history-section"><div class="erd-history-section-title"><i class="fa-solid fa-clock-rotate-left"></i>History</div><div class="erd-history-content"><div class="erd-history-empty">No recorded history found. Click Analyze Schema to refresh.</div></div></div>`;
+            highlightHistoryTable(tableName);
+            return;
+        }
+
+        historyBody.innerHTML = `
+            ${columnsSection}
+            ${renderMigrationHistory(history.migrations ?? [])}
+            ${renderModelHistory(history.models ?? [])}
+            ${renderRelationHistory(history.relations ?? [])}
+        `;
+
+        highlightHistoryTable(tableName);
+    }
+
+    function renderColumnInspector(table) {
+        if (!table) return '';
+        const cols = table.columns ?? [];
+        const indexes = table.indexes ?? [];
+
+        return `
+            <div class="erd-history-section">
+                <div class="erd-history-section-title"><i class="fa-solid fa-table-columns"></i>Columns &amp; Indexes (${cols.length})</div>
+                <div class="erd-history-content">
+                    ${cols.length ? cols.map(c => `
+                        <div class="erd-history-item">
+                            <div class="erd-history-item-title">${escapeHtml(c.name)} <span style="color:#7486a3;font-weight:500;">(${escapeHtml(c.type)})</span></div>
+                            <div class="erd-history-item-meta">
+                                ${[c.primary ? 'Primary' : '', c.unique ? 'Unique' : '', c.unsigned ? 'Unsigned' : '', c.nullable ? 'Nullable' : 'Not null'].filter(Boolean).join(' · ')}
+                            </div>
+                        </div>
+                    `).join('') : '<div class="erd-history-empty">No columns detected.</div>'}
+                    ${indexes.length ? `<div class="erd-history-item"><div class="erd-history-item-title">Indexes</div><div class="erd-history-item-meta">${indexes.map(i => `${escapeHtml(i.type)}(${escapeHtml((i.columns ?? []).join(', '))})`).join('<br>')}</div></div>` : ''}
+                </div>
+            </div>
+        `;
+    }
+
+    function renderMigrationHistory(migrations) {
+        return `
+            <div class="erd-history-section">
+                <div class="erd-history-section-title"><i class="fa-solid fa-database"></i>Migration History</div>
+                <div class="erd-history-content">
+                    ${migrations.length ? migrations.map(m => {
+                        const status = String(m.status ?? 'unknown').toLowerCase();
+                        const batchInfo = m.batch !== null && m.batch !== undefined ? ` · batch #${m.batch}` : '';
+                        return `
+                            <div class="erd-history-item">
+                                <div class="erd-history-relation-top">
+                                    <div class="erd-history-item-title">${escapeHtml(m.file ?? 'Migration')}</div>
+                                    <span class="erd-history-status ${escapeHtml(status)}">${escapeHtml(status)}</span>
+                                </div>
+                                <div class="erd-history-item-meta">
+                                    Operation: ${escapeHtml(m.operation ?? 'table')}${escapeHtml(batchInfo)}
+                                    ${m.columns?.length ? ` · ${m.columns.length} column${m.columns.length === 1 ? '' : 's'}` : ''}
+                                </div>
+                            </div>
+                        `;
+                    }).join('') : '<div class="erd-history-empty">No migration history recorded.</div>'}
+                </div>
+            </div>
+        `;
+    }
+
+    function renderModelHistory(models) {
+        return `
+            <div class="erd-history-section">
+                <div class="erd-history-section-title"><i class="fa-solid fa-cube"></i>Eloquent Model</div>
+                <div class="erd-history-content">
+                    ${models.length ? models.map(model => {
+                        const castsEntries = Object.entries(model.casts ?? {});
+                        const fillable = model.fillable ?? [];
+                        const traits = model.traits ?? [];
+                        const modelRelations = model.relations ?? [];
+
+                        return `
+                            <div class="erd-history-item">
+                                <div class="erd-history-item-title">${escapeHtml(model.class ?? model.name ?? 'Model')}</div>
+                                <div class="erd-history-item-meta">${escapeHtml(model.file ?? '')}</div>
+                                ${traits.length ? `<div class="erd-history-item-meta">Traits: ${escapeHtml(traits.join(', '))}</div>` : ''}
+                                ${fillable.length ? `<div class="erd-history-item-meta">Fillable: ${escapeHtml(fillable.join(', '))}</div>` : ''}
+                                ${castsEntries.length ? `<div class="erd-history-item-meta">Casts: ${escapeHtml(castsEntries.map(([k, v]) => `${k}: ${v}`).join(', '))}</div>` : ''}
+                                ${modelRelations.length ? `
+                                    <div class="erd-history-item-meta" style="margin-top:6px;">
+                                        ${modelRelations.map(r => `<div>${escapeHtml(r.name)}() · ${escapeHtml(r.type)} → ${escapeHtml(r.related_table ?? r.morph_name ?? 'dynamic')}</div>`).join('')}
+                                    </div>
+                                ` : ''}
+                            </div>
+                        `;
+                    }).join('') : '<div class="erd-history-empty">No Eloquent model detected for this table.</div>'}
+                </div>
+            </div>
+        `;
+    }
+
+    function renderRelationHistory(relations) {
+        return `
+            <div class="erd-history-section">
+                <div class="erd-history-section-title"><i class="fa-solid fa-code-branch"></i>Relations (${relations.length})</div>
+                <div class="erd-history-content">
+                    ${relations.length ? relations.map(rel => {
+                        const fromT = rel.from_table ?? '';
+                        const fromC = rel.from_column ?? '';
+                        const toT = rel.to_table ?? '';
+                        const toC = rel.to_column ?? '';
+                        const status = String(rel.status ?? 'matched').toLowerCase().replace(/\s+/g, '_');
+                        const relName = rel.relation ? `${rel.relation}() · ${rel.type}` : (rel.type ?? 'foreignKey');
+
+                        return `
+                            <div class="erd-history-relation">
+                                <div class="erd-history-relation-top">
+                                    <div class="erd-history-relation-name">${escapeHtml(relName)}</div>
+                                    <span class="erd-history-status ${escapeHtml(status)}">${escapeHtml(status.replace(/_/g, ' '))}</span>
+                                </div>
+                                <div class="erd-history-relation-path">
+                                    <strong>${escapeHtml(fromT)}.${escapeHtml(fromC)}</strong> → <strong>${escapeHtml(toT)}.${escapeHtml(toC)}</strong>
+                                    ${rel.on_delete ? `<br>onDelete: ${escapeHtml(rel.on_delete)}` : ''}
+                                    ${rel.pivot_table ? `<br>pivot: ${escapeHtml(rel.pivot_table)}` : ''}
+                                    ${rel.through_table ? `<br>through: ${escapeHtml(rel.through_table)}` : ''}
+                                </div>
+                                <div class="erd-history-relation-source">
+                                    ${rel.database_constraint ? '<span class="erd-history-tag source-migration">DB FK</span>' : ''}
+                                    ${rel.eloquent_relation ? '<span class="erd-history-tag source-model">Eloquent</span>' : ''}
+                                    ${rel.migration ? `<span class="erd-history-tag">${escapeHtml(rel.migration)}</span>` : ''}
+                                    ${rel.model_file ? `<span class="erd-history-tag">${escapeHtml(rel.model_file)}</span>` : ''}
+                                </div>
+                            </div>
+                        `;
+                    }).join('') : '<div class="erd-history-empty">This table has no detected relationships.</div>'}
+                </div>
+            </div>
+        `;
+    }
+
+    function updateView() {
+        stage.style.transform = `translate(${panX}px, ${panY}px) scale(${zoom})`;
+        zoomValue.textContent = `${Math.round(zoom * 100)}%`;
+    }
+
+    function setZoom(value) {
+        zoom = Math.min(1.8, Math.max(0.4, value));
+        updateView();
+    }
+
+    function centerCanvasOnTables() {
+        const visible = tableElements.filter(item => !item.element.classList.contains('hidden'));
+        if (!visible.length) {
+            zoom = 1;
+            panX = 0;
+            panY = 0;
+            updateView();
+            return;
+        }
+
+        let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+        visible.forEach(item => {
+            const r = getElementRect(item.element);
+            minX = Math.min(minX, r.left);
+            minY = Math.min(minY, r.top);
+            maxX = Math.max(maxX, r.left + r.width);
+            maxY = Math.max(maxY, r.top + r.height);
+        });
+
+        const contentW = Math.max(300, maxX - minX);
+        const contentH = Math.max(200, maxY - minY);
+        const fitZoom = Math.min(1, Math.max(0.45, Math.min((canvas.clientWidth - 120) / contentW, (canvas.clientHeight - 120) / contentH)));
+        zoom = Math.round(fitZoom * 20) / 20;
+        panX = Math.round((canvas.clientWidth - contentW * zoom) / 2 - minX * zoom);
+        panY = Math.round((canvas.clientHeight - contentH * zoom) / 2 - minY * zoom);
+        updateView();
+    }
+
+    function openTableDrawer() {
+        tableSelector.classList.add('open');
+        drawerBackdrop?.classList.add('open');
+        drawerToggle?.setAttribute('aria-expanded', 'true');
+    }
+
+    function closeTableDrawer() {
+        tableSelector.classList.remove('open');
+        drawerBackdrop?.classList.remove('open');
+        drawerToggle?.setAttribute('aria-expanded', 'false');
+    }
+
+    function exportJsonSchema() {
+        const payload = {
+            exported_at: new Date().toISOString(),
+            tables: getTables(),
+            models: window.ERD.models?.models ?? [],
+            relations: getRelations(),
+        };
+        downloadFile('schema-erd.json', JSON.stringify(payload, null, 2), 'application/json');
+        showToast('Exported schema-erd.json');
+    }
+
+    function exportSvgDiagram() {
+        const visible = tableElements.filter(item => !item.element.classList.contains('hidden'));
+        if (!visible.length) {
+            showToast('No visible tables to export.');
+            return;
+        }
+
+        let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+        visible.forEach(item => {
+            const r = getElementRect(item.element);
+            minX = Math.min(minX, r.left);
+            minY = Math.min(minY, r.top);
+            maxX = Math.max(maxX, r.left + r.width);
+            maxY = Math.max(maxY, r.top + r.height);
+        });
+
+        const pad = 60;
+        const vbX = Math.floor(minX - pad);
+        const vbY = Math.floor(minY - pad);
+        const vbW = Math.ceil(maxX - minX + pad * 2);
+        const vbH = Math.ceil(maxY - minY + pad * 2);
+
+        const pathsMarkup = [...relationLines.querySelectorAll('path.erd-relation-line')].map(p => {
+            const color = p.style.getPropertyValue('--relation-color') || '#78a5f5';
+            const dashed = p.classList.contains('model-only') ? ' stroke-dasharray="6 4"' : '';
+            return `<path d="${p.getAttribute('d')}" fill="none" stroke="${color}" stroke-width="2"${dashed} marker-end="url(#export-arrow)"/>`;
+        }).join('\n');
+
+        const cardsMarkup = visible.map(item => {
+            const r = getElementRect(item.element);
+            const cols = viewMode === 'detailed' ? (item.table.columns ?? []) : [];
+            const headerH = 44;
+            const rowH = 24;
+            const totalH = headerH + cols.length * rowH + (cols.length ? 8 : 0);
+
+            const colsSvg = cols.map((col, idx) => {
+                const cy = r.top + headerH + idx * rowH + 17;
+                return `
+                    <text x="${r.left + 12}" y="${cy}" fill="#d9e2f2" font-family="Inter, Arial, sans-serif" font-size="11">${escapeHtml(col.name)}</text>
+                    <text x="${r.left + r.width - 12}" y="${cy}" text-anchor="end" fill="#7486a3" font-family="Inter, Arial, sans-serif" font-size="10">${escapeHtml(col.type)}</text>
+                `;
+            }).join('');
+
+            return `
+                <g>
+                    <rect x="${r.left}" y="${r.top}" width="${r.width}" height="${totalH}" rx="10" fill="#0e1627" stroke="#2c3e5e"/>
+                    <rect x="${r.left}" y="${r.top}" width="${r.width}" height="${headerH}" rx="10" fill="#182640"/>
+                    <text x="${r.left + 14}" y="${r.top + 27}" fill="#edf3fc" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="700">${escapeHtml(item.table.name)}</text>
+                    ${colsSvg}
+                </g>
+            `;
+        }).join('\n');
+
+        const svg = `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vbX} ${vbY} ${vbW} ${vbH}" width="${vbW}" height="${vbH}">
+    <defs>
+        <marker id="export-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+            <path d="M0,0 L8,4 L0,8 Z" fill="#78a5f5"/>
+        </marker>
+    </defs>
+    <rect x="${vbX}" y="${vbY}" width="${vbW}" height="${vbH}" fill="#080e1c"/>
+    ${cardsMarkup}
+    ${pathsMarkup}
+</svg>`;
+
+        downloadFile('schema-erd.svg', svg, 'image/svg+xml');
+        showToast('Exported schema-erd.svg');
+    }
+
+    function downloadFile(filename, content, mimeType) {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+    }
+
+    async function analyzeSchema() {
+        setLoading(true);
+
+        try {
+            const response = await fetch('{{ route('erd.refresh') }}', {
+                method: 'POST',
+                headers: {
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                    'Accept': 'application/json',
+                },
+            });
+
+            const data = await response.json();
+            if (!response.ok || !data.success) {
+                throw new Error(data.message || 'Schema analysis failed.');
+            }
+
+            if (data.registry) {
+                window.ERD = data.registry;
+                renderTables();
+            } else {
+                await reloadRegistry();
+            }
+
+            showToast(`Analyzed: ${data.migrations} migrations, ${data.models} models, ${data.relations} relations.`);
+        } catch (error) {
+            showToast(error.message || 'Schema analysis failed.');
+        } finally {
+            setLoading(false);
+        }
+    }
+
+    async function reloadRegistry() {
+        try {
+            const response = await fetch(window.location.href, { headers: { 'Accept': 'text/html' } });
+            const html = await response.text();
+            const doc = new DOMParser().parseFromString(html, 'text/html');
+            const script = [...doc.scripts].find(s => s.textContent.includes('window.ERD'));
+            const match = script?.textContent.match(/window\.ERD\s*=\s*(\{[\s\S]*?\});/);
+
+            if (!match) {
+                window.location.reload();
+                return;
+            }
+
+            window.ERD = JSON.parse(match[1]);
+            renderTables();
+        } catch {
+            window.location.reload();
+        }
+    }
+
+    function setLoading(loading) {
+        analyzeButton.disabled = loading;
+        refreshButton.disabled = loading;
+        analyzeButton.querySelector('.erd-button-text').textContent = loading ? 'Analyzing...' : 'Analyze Schema';
+        refreshButton.querySelector('.erd-button-text').textContent = loading ? 'Working...' : 'Refresh';
+    }
+
+    let toastTimer = null;
+    function showToast(message) {
+        toast.textContent = message;
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove('show'), 3200);
+    }
+
+    /* Event Bindings */
+    canvas.addEventListener('mousedown', event => {
+        if (event.target.closest('.erd-table, .erd-controls, .erd-view-selector, .erd-table-selector, .erd-table-history, .erd-relation-legend')) {
+            return;
+        }
+        isPanning = true;
+        panStartX = event.clientX;
+        panStartY = event.clientY;
+        initialPanX = panX;
+        initialPanY = panY;
+        canvas.classList.add('is-panning');
+    });
+
+    document.addEventListener('mousemove', event => {
+        if (!isPanning) return;
+        panX = initialPanX + (event.clientX - panStartX);
+        panY = initialPanY + (event.clientY - panStartY);
+        updateView();
+    });
+
+    document.addEventListener('mouseup', () => {
+        if (!isPanning) return;
+        isPanning = false;
+        canvas.classList.remove('is-panning');
+    });
+
+    canvas.addEventListener('wheel', event => {
+        if (event.target.closest('.erd-table-selector, .erd-view-selector, .erd-table-history, .erd-relation-legend')) return;
+        if (!event.ctrlKey) return;
+        event.preventDefault();
+        setZoom(zoom + (event.deltaY < 0 ? 0.1 : -0.1));
+    }, { passive: false });
+
+    zoomInButton.addEventListener('click', () => setZoom(zoom + 0.1));
+    zoomOutButton.addEventListener('click', () => setZoom(zoom - 0.1));
+    resetViewButton.addEventListener('click', centerCanvasOnTables);
+
+    resetLayoutButton.addEventListener('click', async () => {
+        if (window.ERD.layout) window.ERD.layout.tables = {};
+        layoutTables(true);
+        drawRelations();
+        centerCanvasOnTables();
+        await persistLayout({ reset: true, tables: {} });
+        showToast('Auto-layout applied.');
+    });
+
+    exportToggle.addEventListener('click', event => {
+        event.stopPropagation();
+        exportDropdown.classList.toggle('open');
+    });
+    document.addEventListener('click', () => exportDropdown.classList.remove('open'));
+    exportSvgBtn.addEventListener('click', () => { exportDropdown.classList.remove('open'); exportSvgDiagram(); });
+    exportJsonBtn.addEventListener('click', () => { exportDropdown.classList.remove('open'); exportJsonSchema(); });
+
+    historyClose.addEventListener('click', event => { event.stopPropagation(); closeHistory(); });
+
+    viewModeButtons.forEach(button => {
+        button.addEventListener('click', event => {
+            event.stopPropagation();
+            viewMode = button.dataset.viewMode;
+            applyViewMode(false);
+        });
+    });
+
+    navbarFilterButtons.forEach(button => {
+        button.addEventListener('click', event => {
+            event.stopPropagation();
+            tableFilter = button.dataset.tableFilter;
+            navbarFilterButtons.forEach(b => b.classList.toggle('active', b === button));
+            applySearch();
+            layoutTables(false);
             drawRelations();
         });
     });
 
-    tableList.addEventListener('change', event => {
-        if (event.target.matches('input[type="checkbox"]')) {
-            requestAnimationFrame(() => {
-                layoutTables();
-                drawRelations();
-            });
-        }
-    });
-
-    navbarFilterButtons.forEach(button => {
-        button.addEventListener('click', () => {
-            requestAnimationFrame(() => {
-                layoutTables();
-                drawRelations();
-            });
+    sourceFilterButtons.forEach(button => {
+        button.addEventListener('click', event => {
+            event.stopPropagation();
+            relationSourceFilter = button.dataset.sourceFilter;
+            sourceFilterButtons.forEach(b => b.classList.toggle('active', b === button));
+            renderRelationLegend();
+            drawRelations();
         });
     });
 
-    viewModeButtons.forEach(button => {
-        button.addEventListener('click', () => {
-            requestAnimationFrame(() => {
-                layoutTables();
-                drawRelations();
-            });
-        });
+    drawerToggle?.addEventListener('click', event => {
+        event.stopPropagation();
+        tableSelector.classList.contains('open') ? closeTableDrawer() : openTableDrawer();
+    });
+    drawerClose?.addEventListener('click', event => { event.stopPropagation(); closeTableDrawer(); });
+    drawerBackdrop?.addEventListener('click', closeTableDrawer);
+
+    tableSelectorSearch.addEventListener('input', applyTableSelectorSearch);
+    selectAllTables.addEventListener('click', event => { event.stopPropagation(); selectAll(); });
+    clearAllTables.addEventListener('click', event => { event.stopPropagation(); clearAll(); });
+    searchInput.addEventListener('input', applySearch);
+
+    [tableSelector, tableSelectorSearch, selectAllTables, clearAllTables, historyPanel].forEach(el => {
+        el.addEventListener('mousedown', e => e.stopPropagation());
+        el.addEventListener('wheel', e => e.stopPropagation(), { passive: true });
     });
 
-    /* Initial legend before the final render. */
-    renderRefinedRelationLegend();
+    analyzeButton.addEventListener('click', analyzeSchema);
+    refreshButton.addEventListener('click', analyzeSchema);
 
     renderTables();
 </script>

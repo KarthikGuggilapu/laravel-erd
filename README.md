@@ -1,39 +1,55 @@
-Laravel ERD
+# Laravel ERD
 
-Interactive database schema visualization and developer tooling for Laravel applications.
+Interactive, column-level database Entity-Relationship Diagram (ERD) and schema inspector for Laravel applications.
 
-Laravel ERD scans Laravel migrations and Eloquent models, builds a structured schema registry, and provides an interactive ERD interface for understanding tables, columns, indexes, foreign keys, models, and relationships.
+Laravel ERD statically scans your application's **migrations** and **Eloquent models**, builds a lightweight JSON registry in `storage/erd/`, and renders an interactive browser diagram showing tables, columns, indexes, foreign keys, and Eloquent relationships with exact **column-to-column** connections.
 
-Status: Early development / Git installation
+> **Status:** Early development (`v0.0.1`) — distributed directly via GitHub (not yet published on Packagist).
 
-Laravel ERD is currently distributed directly through GitHub and is not yet published on Packagist.
+---
 
-Requirements
+## What Is This Package & How Does It Help Laravel Developers?
 
-PHP 8.2+
+Understanding a growing Laravel codebase often means jumping back and forth between dozens of migration files and Eloquent model classes just to answer basic questions: *"Which table owns this foreign key?"*, *"Did I add an Eloquent relationship for this column?"*, or *"Are my migrations and models out of sync?"*
 
-Laravel 11, 12, or 13
+Laravel ERD solves this by giving you an instant visual and structural overview of your schema:
 
-Composer
+- **No live database required for parsing:** Statically analyzes `database/migrations` and `app/Models`, so it works even before migrations are run (and also detects `ran` / `pending` status and batch numbers when a database connection is available).
+- **Both Database Foreign Keys & Eloquent Relations:** Renders **both** migration foreign-key constraints and Eloquent model relationships (`belongsTo`, `hasOne`, `hasMany`, `belongsToMany`, `hasOneThrough`, `hasManyThrough`, `morphOne`, `morphMany`, `morphTo`, `morphToMany`, `morphedByMany`).
+- **Exact Column-to-Column Wiring:** Connects specific source columns to target columns (e.g., `orders.buyer_id → users.id` and `orders.seller_id → users.id` as distinct wires rather than collapsing them into a single table-to-table line).
+- **Schema Drift & Sync Visibility:** Automatically cross-checks migrations against models and labels every relation as:
+  - `matched` — backed by both a DB foreign key and an Eloquent relationship
+  - `database_only` — foreign key exists in migrations, missing in Eloquent models
+  - `model_only` — Eloquent relationship exists in a model, no DB foreign key in migrations
+- **Interactive Canvas & Inspector:**
+  - **Detailed** and **Simple** view modes, **Relational / Non-relational / All** table filters, and **All / FK / Model / Matched** wire filters
+  - Drag-and-drop cards with persistent layout saving (`storage/erd/layout.json`), **Auto Layout** reset, zoom (`40%`–`180%`), and pan
+  - Table Inspector showing columns (`PK`, `FK`, `UQ`, `NULL` badges), indexes, migration history, model traits/`$fillable`/`$casts`, and relation details
+  - One-click **Export SVG** and **Export JSON**
+- **Safe by Default:** Automatically disabled when `APP_ENV=production` unless explicitly enabled.
 
-Git
+---
 
-Installation
+## Requirements & Compatibility
 
-Laravel ERD is currently installed directly from its GitHub repository.
+| Dependency | Supported Versions |
+|---|---|
+| **PHP** | `^8.2` (PHP 8.2, 8.3, 8.4+) |
+| **Laravel** | `11.x`, `12.x`, `13.x` |
+| **Composer** | `2.x` |
+| **Git** | Required for GitHub VCS installation |
 
-For Laravel application developers: Use the Git/VCS installation below.
+---
 
-Do not add a Composer path repository unless you are developing Laravel ERD itself.
+## Installation from GitHub
 
-1. Add the Git Repository
+Follow these steps from the **root directory of your Laravel application**.
 
-From the root directory of your Laravel application, open:
+### Step 1: Add the GitHub Repository to `composer.json`
 
-composer.json
+Open your Laravel project's `composer.json` and add the `repositories` entry:
 
-Add the repository:
-
+```json
 {
     "repositories": [
         {
@@ -42,41 +58,53 @@ Add the repository:
         }
     ]
 }
+```
 
-If your composer.json already contains a repositories section, add Laravel ERD to the existing array.
+> If your `composer.json` already has a `"repositories"` array, append the `{"type": "vcs", "url": "https://github.com/KarthikGuggilapu/laravel-erd"}` object to that existing array.
 
-2. Require the Package
+### Step 2: Install the Package via Composer
 
 Run:
 
+```bash
 composer require karthikguggilapu/laravel-erd:dev-main
+```
 
-Composer installs the package into:
+Composer will clone the package from GitHub into `vendor/karthikguggilapu/laravel-erd` and Laravel will auto-discover `KarthikGuggilapu\LaravelErd\ErdServiceProvider`.
 
-vendor/karthikguggilapu/laravel-erd
+> **Updating later:** Run `composer update karthikguggilapu/laravel-erd` followed by `php artisan erd:refresh`.
 
-Important: The Composer path repository shown later is only for Laravel ERD package development. External developers should use the GitHub/VCS installation.
+---
 
-3. Install Laravel ERD
+## Project Setup
 
+### Step 1: Initialize & Scan Your Application
+
+Run the install command from your Laravel project root:
+
+```bash
 php artisan erd:install
+```
 
-4. Publish Configuration
+This creates `storage/erd/` and performs an initial scan of your migrations, models, relationships, and table history.
 
+### Step 2: Publish Configuration (Optional)
+
+If you want to customize routes, middleware, scan paths, or storage location, publish the config file:
+
+```bash
 php artisan vendor:publish --tag=erd-config
+```
 
-This creates:
+This creates `config/erd.php`:
 
-config/erd.php
-
-Default configuration:
-
+```php
 <?php
 
 return [
     'enabled' => env(
         'ERD_ENABLED',
-        !app()->environment('production')
+        env('APP_ENV', 'production') !== 'production'
     ),
 
     'route' => [
@@ -87,163 +115,130 @@ return [
     'storage' => [
         'path' => storage_path('erd'),
     ],
+
+    'paths' => [
+        'migrations' => database_path('migrations'),
+        'models' => [app_path('Models')],
+    ],
 ];
+```
 
-5. Enable Laravel ERD
+### Step 3: Environment Flag (`.env`)
 
-For local development:
+By default, Laravel ERD is **enabled automatically** in local/non-production environments and **disabled** in `production`.
 
+To set it explicitly in `.env`:
+
+```env
+# Local development
 ERD_ENABLED=true
 
-For production:
-
+# Production (recommended)
 ERD_ENABLED=false
+```
 
-If ERD_ENABLED is not specified, Laravel ERD automatically enables itself outside production.
+### Step 4: Open the ERD in Your Browser
 
-6. Analyze Your Laravel Application
+Start your Laravel development server:
 
-php artisan erd:refresh
-
-Laravel ERD scans:
-
-database/migrations
-app/Models
-
-and builds the ERD registry.
-
-7. Open the ERD
-
-Start Laravel:
-
+```bash
 php artisan serve
+```
 
-Open:
+Then open:
 
+```text
 http://127.0.0.1:8000/erd
+```
 
-Installation Flow
+*(If you changed `route.prefix` in `config/erd.php`, replace `/erd` with your configured prefix.)*
 
-For a normal Laravel application developer:
+---
 
-Laravel Application
-        |
-        v
-Add GitHub VCS repository
-        |
-        v
-composer require karthikguggilapu/laravel-erd:dev-main
-        |
-        v
-vendor/karthikguggilapu/laravel-erd
-        |
-        v
+## Artisan Commands & Usage
+
+### 1. `erd:install`
+
+Initializes the `storage/erd/` registry directory and runs a full schema scan (migrations, models, relations, and table history).
+
+```bash
 php artisan erd:install
-        |
-        v
-php artisan vendor:publish --tag=erd-config
-        |
-        v
-Configure ERD_ENABLED
-        |
-        v
+```
+
+**When to use:** Right after installing the package in a Laravel project.
+
+---
+
+### 2. `erd:refresh`
+
+Re-scans your migrations and Eloquent models and updates all registry JSON files (`migrations.json`, `models.json`, `relations.json`, `history.json`, and `metadata.json`).
+
+```bash
 php artisan erd:refresh
-        |
-        v
-/erd
+```
 
-GitHub Installation vs Local Development
+**When to use:** Whenever you add, edit, or delete migrations or Eloquent model relationships. *(You can also trigger the exact same refresh directly from the UI by clicking **Analyze Schema** / **Refresh**.)*
 
-These are two different workflows.
+---
 
+### 3. `erd:uninstall`
 
+Safely verifies that the configured `storage.path` is owned by Laravel ERD and deletes the generated registry files.
 
-GitHub Installation
+```bash
+# Prompts for confirmation before deleting
+php artisan erd:uninstall
 
-Local Development
+# Deletes immediately without confirmation prompt
+php artisan erd:uninstall --force
+```
 
-Intended for
+**When to use:** Before removing the package from your project, or to wipe generated registry data cleanly.
 
-Laravel application developers
+---
 
-Laravel ERD contributors
+## How the Registry Works
 
-Composer type
+Laravel ERD stores analyzed metadata in `storage/erd/` (your migrations and models always remain the single source of truth):
 
-vcs
+```text
+database/migrations/*.php ──▶ MigrationScanner ──┐
+                                                 ├──▶ RelationScanner ──▶ storage/erd/*.json ──▶ /erd UI
+app/Models/**/*.php       ──▶ ModelScanner     ──┘
+```
 
-path
+Generated files in `storage/erd/`:
 
-Source
+- `metadata.json` — package version and timestamps
+- `migrations.json` — parsed tables, columns, indexes, foreign keys, and migration status
+- `models.json` — parsed Eloquent models, traits, `$fillable`, `$casts`, and relations
+- `relations.json` — normalized column-to-column links (`matched`, `database_only`, `model_only`)
+- `history.json` — per-table aggregated migrations, models, and relations
+- `layout.json` — saved manual card positions from dragging tables on the canvas
 
-GitHub
+---
 
-Local directory
+## HTTP Endpoints
 
-Downloads package
+When `erd.enabled` is `true`, the package registers the following routes under `config('erd.route.prefix')` (default `/erd`) using `web`, any custom `config('erd.route.middleware')`, and `EnsureErdEnabled`:
 
-Yes
+| Method | URI | Name | Description |
+|---|---|---|---|
+| `GET` | `/erd` | `erd.index` | Renders the interactive ERD interface |
+| `POST` | `/erd/refresh` | `erd.refresh` | Re-runs full schema analysis and returns updated registry JSON |
+| `POST` | `/erd/layout` | `erd.layout` | Saves or resets manual table card positions in `layout.json` |
 
-No
+---
 
-Uses local package source
+## Local Package Development (Contributors Only)
 
-No
+> **Normal Laravel application developers should skip this section** and use the GitHub VCS installation above.
 
-Yes
+If you are contributing to `laravel-erd` itself and want to test local changes inside a separate Laravel app on the same machine:
 
-Immediate source changes
+1. In your test Laravel app's `composer.json`, add a Composer `path` repository:
 
-No
-
-Yes
-
-Recommended for external developers
-
-Yes
-
-No
-
-GitHub installation
-
-{
-    "type": "vcs",
-    "url": "https://github.com/KarthikGuggilapu/laravel-erd"
-}
-
-Local development
-
-{
-    "type": "path",
-    "url": "../laravel-erd"
-}
-
-External Laravel developers should use the GitHub/VCS installation.
-
-Local Package Development
-
-For Laravel ERD contributors and package developers only.
-
-Normal Laravel application developers should skip this section.
-
-If you are developing Laravel ERD itself and want to test local changes against a Laravel application, use a Composer path repository.
-
-Example:
-
-Projects/
-|
-|-- laravel-erd/
-|
-`-- test-laravel-app/
-
-1. Configure the Local Path Repository
-
-Open:
-
-test-laravel-app/composer.json
-
-Add:
-
+```json
 {
     "repositories": [
         {
@@ -252,355 +247,42 @@ Add:
         }
     ]
 }
+```
 
-Then run from the test application:
+2. Require the local package:
 
+```bash
 composer require karthikguggilapu/laravel-erd:@dev
-
-Composer uses the local package directory instead of downloading it from GitHub.
-
-2. Develop and Test
-
-laravel-erd/
-      |
-      | Composer path repository
-      v
-test-laravel-app/
-      |
-      v
-php artisan erd:install
-      |
-      v
-php artisan erd:refresh
-      |
-      v
-/erd
-
-When you modify the package source, you can immediately test the changes in the Laravel test application.
-
-Updating Laravel ERD
-
-When using the GitHub repository:
-
-composer update karthikguggilapu/laravel-erd
-
-Then refresh the registry:
-
-php artisan erd:refresh
-
-Registry
-
-Laravel ERD uses JSON files as a registry for the visualization layer.
-
-Laravel Migrations
-        |
-        +----------------+
-        |                |
-        v                v
-Migration Scanner   Model Scanner
-        |                |
-        +-------+--------+
-                |
-                v
-       Relationship Scanner
-                |
-                v
-          JSON Registry
-                |
-                v
-        Interactive ERD
-
-Registry location:
-
-storage/erd/
-
-Typical files:
-
-storage/erd/
-|
-|-- metadata.json
-|-- migrations.json
-|-- models.json
-|-- relations.json
-|-- history.json
-`-- layout.json
-
-The JSON registry is not the source of truth.
-
-Laravel migrations and Eloquent models remain the source of truth.
-
-Refreshing the Registry
-
-Whenever migrations or models change:
-
-php artisan erd:refresh
-
-Then reload:
-
-/erd
-
-Route
-
-Default route:
-
-/erd
-
-Example:
-
-http://127.0.0.1:8000/erd
-
-The route prefix can be configured in:
-
-config/erd.php
-
-Security
-
-Laravel ERD is primarily intended as a development and debugging tool.
-
-For production environments, keep ERD disabled unless you explicitly need it.
-
-Recommended:
-
-ERD_ENABLED=false
-
-Current Features
-
-Composer package foundation
-
-Laravel service provider
-
-Configuration support
-
-Local-development protection
-
-erd:install
-
-erd:refresh
-
-JSON registry
-
-Migration scanning foundation
-
-Eloquent model scanning foundation
-
-Relationship scanning foundation
-
-Interactive ERD interface
-
-Table filtering
-
-Table search
-
-Relationship visualization
-
-Zoom and pan
-
-Table history
-
-Schema analysis
-
-Roadmap
-
-Schema Intelligence
-
-Package foundation
-
-Registry manager
-
-Initial migration scanner
-
-Model scanner foundation
-
-Relationship scanner foundation
-
-Robust migration parser
-
-Migration execution status
-
-Migration batch detection
-
-Deleted migration detection
-
-Migration change detection
-
-Advanced relationship detection
-
-Polymorphic relationship detection
-
-Dynamic relationship resolution
-
-Manual relationship overrides
-
-Migration drift detection
-
-ERD Interface
-
-Interactive table cards
-
-Drag and drop
-
-Zoom
-
-Pan
-
-SVG relationship lines
-
-Relationship animations
-
-Search
-
-Table filtering
-
-Relationship highlighting
-
-Table history
-
-Advanced table inspector
-
-Improved automatic layout
-
-Export functionality
-
-Developer Commands
-
-php artisan erd make:model Product -m
-
-php artisan erd make:controller ProductController
-
-php artisan erd migrate
-
-Automatic registry updates
-
-Advanced
-
-Schema history improvements
-
-Schema snapshots
-
-Database/schema comparison
-
-Migration drift detection
-
-Manual relationship overrides
-
-Registry versioning
-
-Automated tests
-
-Laravel version compatibility testing
-
-Packagist release
-
-Stable release
-
-Package Structure
-
-laravel-erd/
-|
-|-- config/
-|   `-- erd.php
-|
-|-- resources/
-|   `-- views/
-|       `-- index.blade.php
-|
-|-- routes/
-|   `-- web.php
-|
-|-- src/
-|   |-- Commands/
-|   |   |-- InstallCommand.php
-|   |   |-- RefreshCommand.php
-|   |   `-- UninstallCommand.php
-|   |
-|   |-- Http/
-|   |   |-- Controllers/
-|   |   |   `-- ErdController.php
-|   |   `-- Middleware/
-|   |       `-- EnsureErdEnabled.php
-|   |
-|   |-- Services/
-|   |   |-- RegistryManager.php
-|   |   |-- MigrationScanner.php
-|   |   |-- ModelScanner.php
-|   |   `-- RelationScanner.php
-|   |
-|   `-- ErdServiceProvider.php
-|
-|-- composer.json
-|-- README.md
-|-- LICENSE
-`-- CHANGELOG.md
-
-Troubleshooting
-
-Composer cannot find the package
-
-Make sure the GitHub repository is added to composer.json:
-
-{
-    "repositories": [
-        {
-            "type": "vcs",
-            "url": "https://github.com/KarthikGuggilapu/laravel-erd"
-        }
-    ]
-}
-
-Then:
-
-composer clear-cache
-composer require karthikguggilapu/laravel-erd:dev-main
-
-ERD route is not available
-
-Check:
-
-ERD_ENABLED=true
-
-Then:
-
-php artisan optimize:clear
-php artisan erd:refresh
-
-Open:
-
-/erd
-
-Schema is not updated
-
-Run:
-
-php artisan erd:refresh
-
-Laravel ERD generates its registry from the application's migrations and models.
-
-Contributing
-
-Contributions, bug reports, feature requests, and improvements are welcome.
-
-Recommended contributor workflow:
-
-Clone Laravel ERD
-        |
-        v
-Create / use a Laravel test application
-        |
-        v
-Configure Composer path repository
-        |
-        v
-Develop locally
-        |
-        v
-Test with Laravel application
-        |
-        v
-Commit changes
-        |
-        v
-Push to GitHub
-
-License
-
-Laravel ERD is open-sourced software licensed under the MIT license.
+```
+
+3. Run tests inside `laravel-erd`:
+
+```bash
+composer install
+composer test
+```
+
+---
+
+## Troubleshooting
+
+- **Composer cannot find `karthikguggilapu/laravel-erd`:**
+  Make sure the `"repositories"` block with `"type": "vcs"` and `"url": "https://github.com/KarthikGuggilapu/laravel-erd"` is in your project's `composer.json`, then run:
+  ```bash
+  composer clear-cache
+  composer require karthikguggilapu/laravel-erd:dev-main
+  ```
+- **`/erd` returns 404:**
+  Ensure `APP_ENV` is not `production` (or set `ERD_ENABLED=true` in `.env`), then clear cached config and routes:
+  ```bash
+  php artisan optimize:clear
+  php artisan erd:refresh
+  ```
+- **Schema changes are not showing up:**
+  Run `php artisan erd:refresh` or click **Analyze Schema** in the top toolbar.
+
+---
+
+## License
+
+Laravel ERD is open-sourced software licensed under the [MIT License](LICENSE).

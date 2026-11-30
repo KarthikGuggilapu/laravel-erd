@@ -18,15 +18,23 @@
     },
     "autoload": {
         "psr-4": {
-            "YourVendor\\LaravelErd\\": "src/"
+            "KarthikGuggilapu\\LaravelErd\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "KarthikGuggilapu\\LaravelErd\\Tests\\": "tests/"
         }
     },
     "extra": {
         "laravel": {
             "providers": [
-                "YourVendor\\LaravelErd\\ErdServiceProvider"
+                "KarthikGuggilapu\\LaravelErd\\ErdServiceProvider"
             ]
         }
+    },
+    "scripts": {
+        "test": "vendor/bin/phpunit"
     },
     "minimum-stability": "stable",
     "prefer-stable": true
