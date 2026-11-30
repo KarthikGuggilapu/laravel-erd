@@ -1,13 +1,13 @@
 <?php
 
-namespace YourVendor\LaravelErd\Services;
+namespace KarthikGuggilapu\LaravelErd\Services;
 
 use Illuminate\Support\Facades\File;
 use RuntimeException;
 
 class RegistryManager
 {
-    protected string $path;
+    protected ?string $path;
 
     protected array $files = [
         'metadata.json',
@@ -18,14 +18,20 @@ class RegistryManager
         'layout.json',
     ];
 
-    public function __construct()
+    public function __construct(?string $path = null)
     {
-        $this->path = config('erd.storage.path');
+        $this->path = $path;
+    }
+
+    public function storagePath(): string
+    {
+        return $this->path ?? config('erd.storage.path', storage_path('erd'));
     }
 
     public function initialize(): void
     {
-        File::ensureDirectoryExists($this->path);
+        $basePath = $this->storagePath();
+        File::ensureDirectoryExists($basePath);
 
         $this->initializeFile('metadata.json', [
             'version' => 1,
@@ -51,7 +57,7 @@ class RegistryManager
 
         $this->initializeFile('history.json', [
             'version' => 1,
-            'events' => [],
+            'tables' => [],
         ]);
 
         $this->initializeFile('layout.json', [
@@ -62,11 +68,7 @@ class RegistryManager
 
     public function get(string $file): array
     {
-        if (!in_array($file, $this->files, true)) {
-            throw new RuntimeException(
-                "Invalid ERD registry file: {$file}"
-            );
-        }
+        $this->assertValidFile($file);
 
         $path = $this->filePath($file);
 
@@ -81,13 +83,10 @@ class RegistryManager
 
     public function put(string $file, array $data): void
     {
-        if (!in_array($file, $this->files, true)) {
-            throw new RuntimeException(
-                "Invalid ERD registry file: {$file}"
-            );
-        }
+        $this->assertValidFile($file);
 
-        File::ensureDirectoryExists($this->path);
+        $basePath = $this->storagePath();
+        File::ensureDirectoryExists($basePath);
 
         $path = $this->filePath($file);
         $temporary = $path . '.tmp';
@@ -120,41 +119,44 @@ class RegistryManager
 
     public function exists(): bool
     {
-        return File::exists(
-            $this->filePath('metadata.json')
-        );
+        return File::exists($this->filePath('metadata.json'));
     }
 
     public function isOwnedDirectory(): bool
     {
-        if (!File::isDirectory($this->path)) {
+        $basePath = $this->storagePath();
+
+        if (!File::isDirectory($basePath) || !$this->exists()) {
             return false;
         }
 
-        foreach ($this->files as $file) {
-            if (File::exists($this->filePath($file))) {
-                continue;
+        if (File::directories($basePath) !== []) {
+            return false;
+        }
+
+        $allowed = array_merge(
+            $this->files,
+            array_map(fn (string $file) => $file . '.tmp', $this->files)
+        );
+
+        foreach (File::files($basePath) as $file) {
+            if (!in_array($file->getFilename(), $allowed, true)) {
+                return false;
             }
         }
 
-        return $this->hasExpectedRegistryFiles();
+        return true;
     }
 
-    protected function hasExpectedRegistryFiles(): bool
+    protected function assertValidFile(string $file): void
     {
-        foreach ($this->files as $file) {
-            if (File::exists($this->filePath($file))) {
-                return true;
-            }
+        if (!in_array($file, $this->files, true)) {
+            throw new RuntimeException("Invalid ERD registry file: {$file}");
         }
-
-        return false;
     }
 
-    protected function initializeFile(
-        string $file,
-        array $data
-    ): void {
+    protected function initializeFile(string $file, array $data): void
+    {
         if (!File::exists($this->filePath($file))) {
             $this->put($file, $data);
         }
@@ -162,7 +164,7 @@ class RegistryManager
 
     protected function filePath(string $file): string
     {
-        return $this->path . DIRECTORY_SEPARATOR . $file;
+        return $this->storagePath() . DIRECTORY_SEPARATOR . $file;
     }
 
     protected function packageVersion(): string
@@ -173,10 +175,7 @@ class RegistryManager
             return '0.0.1';
         }
 
-        $data = json_decode(
-            File::get($composer),
-            true
-        );
+        $data = json_decode(File::get($composer), true);
 
         return $data['version'] ?? '0.0.1';
     }

@@ -1,6 +1,6 @@
 <?php
 
-namespace YourVendor\LaravelErd\Http\Middleware;
+namespace KarthikGuggilapu\LaravelErd\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;

@@ -14,4 +14,9 @@ return [
     'storage' => [
         'path' => storage_path('erd'),
     ],
+
+    'paths' => [
+        'migrations' => database_path('migrations'),
+        'models' => [app_path('Models')],
+    ],
 ];
